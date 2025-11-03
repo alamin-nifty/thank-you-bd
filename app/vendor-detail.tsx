@@ -256,7 +256,13 @@ export default function VendorDetailScreen() {
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center">
               <Pressable
-                onPress={() => router.replace("/(tabs)")}
+                onPress={() => {
+                  if (router.canGoBack()) {
+                    router.back();
+                  } else {
+                    router.replace("/(tabs)/offers");
+                  }
+                }}
                 className="mr-3 p-2 flex-row items-center"
               >
                 <Ionicons name="chevron-back" size={24} color="#007BFF" />

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Thank You BD",
     "slug": "thank-you-bd",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "thankyoubd",
@@ -23,7 +23,10 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.thankyoubd.app",
-      "permissions": ["android.permission.INTERNET"]
+      "permissions": ["android.permission.INTERNET"],
+      "versionCode": 5,
+      "allowBackup": true,
+      "softwareKeyboardLayoutMode": "pan"
     },
     "web": {
       "bundler": "metro",

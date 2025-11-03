@@ -1,193 +1,359 @@
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  FontScalingStyles,
+  useRTLAndFontScaling,
+} from "../../constants/RTLSupport";
 
-const categories = [
+// Earn Points Tasks
+const earnPointsTasks = [
   {
     id: 1,
-    name: "Restaurants",
-    icon: "restaurant-outline",
-    color: "#FF6B6B",
-    count: 45,
+    title: "Daily Check-in",
+    description: "Check in daily to earn taka",
+    takaReward: 50,
+    icon: "calendar-outline",
+    color: "#10B981",
+    completed: true,
+    completedToday: true,
   },
-  { id: 2, name: "Coffee", icon: "cafe-outline", color: "#4ECDC4", count: 32 },
-  { id: 3, name: "Shopping", icon: "bag-outline", color: "#45B7D1", count: 78 },
-  { id: 4, name: "Beauty", icon: "cut-outline", color: "#96CEB4", count: 23 },
+  {
+    id: 2,
+    title: "Complete Profile",
+    description: "Fill out your complete profile information",
+    takaReward: 200,
+    icon: "person-outline",
+    color: "#3B82F6",
+    completed: true,
+    completedToday: false,
+  },
+  {
+    id: 3,
+    title: "Refer a Friend",
+    description: "Invite friends and earn taka when they join",
+    takaReward: 500,
+    icon: "people-outline",
+    color: "#8B5CF6",
+    completed: false,
+    completedToday: false,
+  },
+  {
+    id: 4,
+    title: "Follow on Facebook",
+    description: "Follow us on Facebook to earn taka",
+    takaReward: 100,
+    icon: "logo-facebook",
+    color: "#1877F2",
+    completed: false,
+    completedToday: false,
+  },
   {
     id: 5,
-    name: "Fitness",
-    icon: "fitness-outline",
-    color: "#FFEAA7",
-    count: 15,
+    title: "First Purchase",
+    description: "Make your first purchase to unlock rewards",
+    takaReward: 300,
+    icon: "cart-outline",
+    color: "#F59E0B",
+    completed: false,
+    completedToday: false,
   },
   {
     id: 6,
-    name: "Entertainment",
-    icon: "game-controller-outline",
-    color: "#DDA0DD",
-    count: 28,
+    title: "Write a Review",
+    description: "Share your experience and earn taka",
+    takaReward: 150,
+    icon: "star-outline",
+    color: "#EC4899",
+    completed: false,
+    completedToday: false,
   },
   {
     id: 7,
-    name: "Health",
-    icon: "medical-outline",
-    color: "#98D8C8",
-    count: 19,
+    title: "Connect Social Media",
+    description: "Link your social media accounts",
+    takaReward: 250,
+    icon: "share-social-outline",
+    color: "#06B6D4",
+    completed: false,
+    completedToday: false,
   },
   {
     id: 8,
-    name: "Services",
-    icon: "construct-outline",
-    color: "#F7DC6F",
-    count: 34,
-  },
-  {
-    id: 9,
-    name: "Transport",
-    icon: "car-outline",
-    color: "#BB8FCE",
-    count: 12,
-  },
-  {
-    id: 10,
-    name: "Education",
-    icon: "school-outline",
-    color: "#85C1E9",
-    count: 8,
-  },
-  {
-    id: 11,
-    name: "More",
-    icon: "ellipsis-horizontal-outline",
-    color: "#AEB6BF",
-    count: 0,
+    title: "Complete Survey",
+    description: "Help us improve by sharing your feedback",
+    takaReward: 200,
+    icon: "document-text-outline",
+    color: "#EF4444",
+    completed: false,
+    completedToday: false,
   },
 ];
 
 export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
+  const colorScheme = useColorScheme();
+  const { getFlexDirection, styles: rtlStyles } = useRTLAndFontScaling();
 
-  const handleCategoryPress = (categoryName: string) => {
-    router.push({
-      pathname: "/category-detail",
-      params: { category: categoryName },
-    });
+  const colors = {
+    background: colorScheme === "dark" ? "#1F2937" : "#F2F2F7",
+    cardBackground: colorScheme === "dark" ? "#374151" : "#FFFFFF",
+    textPrimary: colorScheme === "dark" ? "#F9FAFB" : "#1A1A1A",
+    textSecondary: colorScheme === "dark" ? "#9CA3AF" : "#687076",
+    borderColor: colorScheme === "dark" ? "#4B5563" : "#E5E7EB",
+    iconBackground: colorScheme === "dark" ? "#4B5563" : "#F2F2F7",
+    primary: "#007AFF",
+  };
+
+  const handleTaskPress = (task: (typeof earnPointsTasks)[0]) => {
+    // Handle task action
+    if (!task.completed) {
+      // Show task details or perform action
+      console.log(`Starting task: ${task.title}`);
+    }
   };
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        ...rtlStyles.layout.auto,
+      }}
+    >
       {/* Header */}
       <View
-        className="bg-white dark:bg-gray-800 px-4 pb-4 border-b border-gray-200 dark:border-gray-700"
-        style={{ paddingTop: insets.top + 12 }}
+        style={{
+          backgroundColor: colors.cardBackground,
+          paddingTop: insets.top + 12,
+          paddingBottom: 16,
+          paddingHorizontal: 20,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.borderColor,
+        }}
       >
-        <Text className="text-xl font-bold text-gray-900 dark:text-white text-center">
-          Categories
+        <Text
+          style={{
+            fontWeight: "bold",
+            color: colors.textPrimary,
+            ...FontScalingStyles.text.xl(),
+            ...rtlStyles.text.auto,
+            textAlign: "center",
+          }}
+        >
+          Earn Points
         </Text>
       </View>
 
-      {/* Categories Content */}
+      {/* Earn Points Content */}
       <ScrollView
-        className="flex-1 px-4 pt-6"
+        style={{
+          flex: 1,
+          paddingHorizontal: 16,
+          paddingTop: 16,
+        }}
         contentContainerStyle={{
-          paddingBottom: 100, // Extra padding for tab bar
-          paddingTop: 8,
+          paddingBottom: 100,
+          paddingTop: 16,
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Search Bar */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-4 mb-6 shadow-sm">
-          <View className="flex-row items-center bg-gray-100 dark:bg-gray-700 rounded-xl px-4 py-3">
-            <Ionicons name="search-outline" size={20} color="#6B7280" />
-            <Text className="flex-1 ml-3 text-gray-500 dark:text-gray-400">
-              Search categories...
+        {/* Info Card */}
+        <View
+          style={{
+            backgroundColor: colors.primary + "15",
+            borderRadius: 16,
+            padding: 16,
+            marginBottom: 24,
+            borderWidth: 1,
+            borderColor: colors.primary + "30",
+          }}
+        >
+          <View
+            style={{
+              flexDirection: getFlexDirection("row"),
+              alignItems: "center",
+              marginBottom: 8,
+            }}
+          >
+            <Ionicons
+              name="information-circle-outline"
+              size={20}
+              color={colors.primary}
+              style={{ marginRight: 8 }}
+            />
+            <Text
+              style={{
+                fontWeight: "bold",
+                color: colors.textPrimary,
+                ...FontScalingStyles.text.lg(),
+                ...rtlStyles.text.auto,
+              }}
+            >
+              How to Earn
             </Text>
           </View>
+          <Text
+            style={{
+              color: colors.textSecondary,
+              ...FontScalingStyles.text.sm(),
+              ...rtlStyles.text.auto,
+              lineHeight: 20,
+            }}
+          >
+            Complete tasks to earn taka! Each completed task rewards you with
+            taka that you can use to redeem offers and discounts.
+          </Text>
         </View>
 
-        {/* Categories Grid */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm mb-4">
-          <Text className="text-lg font-bold text-gray-900 dark:text-white mb-4">
-            All Categories
-          </Text>
-
-          <View className="flex-row flex-wrap justify-between">
-            {categories.map((category) => (
-              <Pressable
-                key={category.id}
-                className="w-[48%] bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4"
-                onPress={() => handleCategoryPress(category.name)}
+        {/* Tasks List */}
+        {earnPointsTasks.map((task) => (
+          <Pressable
+            key={task.id}
+            onPress={() => handleTaskPress(task)}
+            style={{
+              backgroundColor: colors.cardBackground,
+              borderRadius: 16,
+              padding: 20,
+              marginBottom: 16,
+              borderWidth: 1,
+              borderColor: task.completed
+                ? colors.primary + "40"
+                : colors.borderColor,
+              shadowColor: colorScheme === "dark" ? "#000" : "#000",
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: colorScheme === "dark" ? 0.3 : 0.1,
+              shadowRadius: 8,
+              elevation: 4,
+              opacity: task.completed && !task.completedToday ? 0.7 : 1,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: getFlexDirection("row"),
+                alignItems: "center",
+              }}
+            >
+              {/* Task Icon */}
+              <View
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  backgroundColor: task.completed
+                    ? colors.primary + "20"
+                    : task.color + "20",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  marginRight: 16,
+                }}
               >
-                <View className="flex-row items-center mb-3">
-                  <View
-                    className="w-12 h-12 rounded-xl items-center justify-center mr-3"
-                    style={{ backgroundColor: category.color + "20" }}
-                  >
-                    <Ionicons
-                      name={category.icon as any}
-                      size={24}
-                      color={category.color}
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-gray-900 dark:text-white font-semibold text-sm">
-                      {category.name}
-                    </Text>
-                    <Text className="text-gray-500 dark:text-gray-400 text-xs">
-                      {category.count} vendors
-                    </Text>
-                  </View>
-                </View>
+                <Ionicons
+                  name={task.icon as any}
+                  size={28}
+                  color={task.completed ? colors.primary : task.color}
+                />
+              </View>
 
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-primary-600 dark:text-primary-400 text-xs font-medium">
-                    View Offers
+              {/* Task Info */}
+              <View style={{ flex: 1 }}>
+                <View
+                  style={{
+                    flexDirection: getFlexDirection("row"),
+                    alignItems: "center",
+                    marginBottom: 6,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 18,
+                      fontWeight: "bold",
+                      color: colors.textPrimary,
+                      ...rtlStyles.text.auto,
+                      marginRight: 8,
+                    }}
+                  >
+                    {task.title}
                   </Text>
-                  <Ionicons name="chevron-forward" size={16} color="#667eea" />
+                  {task.completed && (
+                    <View
+                      style={{
+                        backgroundColor: colors.primary + "20",
+                        borderRadius: 12,
+                        paddingHorizontal: 8,
+                        paddingVertical: 4,
+                      }}
+                    >
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={16}
+                        color={colors.primary}
+                      />
+                    </View>
+                  )}
                 </View>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
-        {/* Popular Categories */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
-          <Text className="text-lg font-bold text-gray-900 dark:text-white mb-4">
-            Popular Categories
-          </Text>
-
-          <View className="space-y-3">
-            {categories.slice(0, 5).map((category) => (
-              <Pressable
-                key={category.id}
-                className="flex-row items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-xl"
-              >
-                <View className="flex-row items-center">
+                <Text
+                  style={{
+                    color: colors.textSecondary,
+                    fontSize: 14,
+                    marginBottom: 8,
+                    ...rtlStyles.text.auto,
+                  }}
+                >
+                  {task.description}
+                </Text>
+                <View
+                  style={{
+                    flexDirection: getFlexDirection("row"),
+                    alignItems: "center",
+                  }}
+                >
                   <View
-                    className="w-10 h-10 rounded-lg items-center justify-center mr-3"
-                    style={{ backgroundColor: category.color + "20" }}
+                    style={{
+                      backgroundColor: colors.primary + "15",
+                      borderRadius: 8,
+                      paddingHorizontal: 10,
+                      paddingVertical: 4,
+                      marginRight: 8,
+                    }}
                   >
-                    <Ionicons
-                      name={category.icon as any}
-                      size={20}
-                      color={category.color}
-                    />
-                  </View>
-                  <View>
-                    <Text className="text-gray-900 dark:text-white font-medium">
-                      {category.name}
-                    </Text>
-                    <Text className="text-gray-500 dark:text-gray-400 text-xs">
-                      {category.count} vendors available
+                    <Text
+                      style={{
+                        color: colors.primary,
+                        fontWeight: "bold",
+                        fontSize: 14,
+                        ...rtlStyles.text.auto,
+                      }}
+                    >
+                      +৳{task.takaReward}
                     </Text>
                   </View>
+                  {task.completedToday && (
+                    <Text
+                      style={{
+                        color: colors.primary,
+                        fontSize: 12,
+                        fontWeight: "600",
+                        ...rtlStyles.text.auto,
+                      }}
+                    >
+                      Completed Today
+                    </Text>
+                  )}
                 </View>
-                <Ionicons name="chevron-forward" size={20} color="#6B7280" />
-              </Pressable>
-            ))}
-          </View>
-        </View>
+              </View>
+
+              <Ionicons
+                name={task.completed ? "checkmark-circle" : "chevron-forward"}
+                size={24}
+                color={task.completed ? colors.primary : colors.textSecondary}
+              />
+            </View>
+          </Pressable>
+        ))}
       </ScrollView>
     </View>
   );

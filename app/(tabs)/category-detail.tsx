@@ -501,21 +501,96 @@ const bangladeshiBrands = {
   ],
 };
 
+type Vendor = {
+  id: number;
+  name: string;
+  logo: string;
+  discount: string;
+  distance: string;
+  rating: number;
+  category: string;
+  location?: string;
+};
+
 export default function CategoryDetailScreen() {
   const insets = useSafeAreaInsets();
   const { category } = useLocalSearchParams<{ category: string }>();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
-  const [showFilterModal, setShowFilterModal] = useState(false);
   const [sortBy, setSortBy] = useState<
     "name" | "discount" | "distance" | "rating"
   >("name");
   const [minRating, setMinRating] = useState(0);
   const [maxDiscount, setMaxDiscount] = useState(100);
+  const [showAddVendorModal, setShowAddVendorModal] = useState(false);
+  const [vendorsData, setVendorsData] =
+    useState<typeof bangladeshiBrands>(bangladeshiBrands);
 
-  const vendors =
-    bangladeshiBrands[category as keyof typeof bangladeshiBrands] || [];
+  // Form state for adding vendor
+  const [newVendor, setNewVendor] = useState({
+    name: "",
+    logo: "🏪",
+    discount: "",
+    distance: "",
+    rating: "",
+    location: "",
+  });
+
+  const vendors = vendorsData[category as keyof typeof vendorsData] || [];
+
+  // Get next available ID
+  const getNextId = () => {
+    const allIds = Object.values(vendorsData)
+      .flat()
+      .map((v) => v.id);
+    return allIds.length > 0 ? Math.max(...allIds) + 1 : 1;
+  };
+
+  // Handler to add new vendor
+  const handleAddVendor = () => {
+    if (
+      !newVendor.name ||
+      !newVendor.discount ||
+      !newVendor.distance ||
+      !newVendor.rating
+    ) {
+      return;
+    }
+
+    const categoryKey = category as keyof typeof vendorsData;
+    if (!vendorsData[categoryKey]) {
+      vendorsData[categoryKey] = [];
+    }
+
+    const vendor: Vendor = {
+      id: getNextId(),
+      name: newVendor.name,
+      logo: newVendor.logo,
+      discount: `${newVendor.discount}% off`,
+      distance: `${newVendor.distance} km`,
+      rating: parseFloat(newVendor.rating),
+      category: category || "",
+      ...(newVendor.location && { location: newVendor.location }),
+    };
+
+    setVendorsData({
+      ...vendorsData,
+      [categoryKey]: [...vendorsData[categoryKey], vendor],
+    });
+
+    // Reset form
+    setNewVendor({
+      name: "",
+      logo: "🏪",
+      discount: "",
+      distance: "",
+      rating: "",
+      location: "",
+    });
+
+    setShowAddVendorModal(false);
+  };
 
   // Filter and sort vendors
   const filteredVendors = vendors
@@ -547,166 +622,166 @@ export default function CategoryDetailScreen() {
       }
     });
 
-  const FilterModal = () => (
-    <Modal
-      visible={showFilterModal}
-      animationType="slide"
-      transparent={true}
-      onRequestClose={() => setShowFilterModal(false)}
-    >
-      <View className="flex-1 bg-black bg-opacity-50 justify-end">
-        <View className="bg-white dark:bg-gray-800 rounded-t-3xl p-6 max-h-[80%]">
-          <View className="flex-row items-center justify-between mb-6">
-            <Text className="text-xl font-bold text-gray-900 dark:text-white">
-              Filter & Sort
-            </Text>
-            <Pressable onPress={() => setShowFilterModal(false)}>
-              <Ionicons name="close" size={24} color="#6B7280" />
-            </Pressable>
-          </View>
+  //   const FilterModal = () => (
+  //     <Modal
+  //       visible={showFilterModal}
+  //       animationType="slide"
+  //       transparent={true}
+  //       onRequestClose={() => setShowFilterModal(false)}
+  //     >
+  //       <View className="flex-1 bg-black bg-opacity-50 justify-end">
+  //         <View className="bg-white dark:bg-gray-800 rounded-t-3xl p-6 max-h-[80%]">
+  //           <View className="flex-row items-center justify-between mb-6">
+  //             <Text className="text-xl font-bold text-gray-900 dark:text-white">
+  //               Filter & Sort
+  //             </Text>
+  //             <Pressable onPress={() => setShowFilterModal(false)}>
+  //               <Ionicons name="close" size={24} color="#6B7280" />
+  //             </Pressable>
+  //           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {/* Sort Options */}
-            <View className="mb-6">
-              <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-                Sort By
-              </Text>
-              <View className="space-y-2">
-                {[
-                  { key: "name", label: "Name (A-Z)" },
-                  { key: "discount", label: "Highest Discount" },
-                  { key: "distance", label: "Nearest First" },
-                  { key: "rating", label: "Highest Rating" },
-                ].map((option) => (
-                  <Pressable
-                    key={option.key}
-                    className={`flex-row items-center p-3 rounded-xl ${
-                      sortBy === option.key
-                        ? "bg-primary-100 dark:bg-primary-900"
-                        : "bg-gray-100 dark:bg-gray-700"
-                    }`}
-                    onPress={() => setSortBy(option.key as any)}
-                  >
-                    <Ionicons
-                      name={
-                        sortBy === option.key
-                          ? "checkmark-circle"
-                          : "ellipse-outline"
-                      }
-                      size={20}
-                      color={sortBy === option.key ? "#667eea" : "#6B7280"}
-                    />
-                    <Text
-                      className={`ml-3 text-base ${
-                        sortBy === option.key
-                          ? "text-primary-600 dark:text-primary-400 font-semibold"
-                          : "text-gray-700 dark:text-gray-300"
-                      }`}
-                    >
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
+  //           <ScrollView showsVerticalScrollIndicator={false}>
+  //             {/* Sort Options */}
+  //             <View className="mb-6">
+  //               <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+  //                 Sort By
+  //               </Text>
+  //               <View className="space-y-2">
+  //                 {[
+  //                   { key: "name", label: "Name (A-Z)" },
+  //                   { key: "discount", label: "Highest Discount" },
+  //                   { key: "distance", label: "Nearest First" },
+  //                   { key: "rating", label: "Highest Rating" },
+  //                 ].map((option) => (
+  //                   <Pressable
+  //                     key={option.key}
+  //                     className={`flex-row items-center p-3 rounded-xl ${
+  //                       sortBy === option.key
+  //                         ? "bg-primary-100 dark:bg-primary-900"
+  //                         : "bg-gray-100 dark:bg-gray-700"
+  //                     }`}
+  //                     onPress={() => setSortBy(option.key as any)}
+  //                   >
+  //                     <Ionicons
+  //                       name={
+  //                         sortBy === option.key
+  //                           ? "checkmark-circle"
+  //                           : "ellipse-outline"
+  //                       }
+  //                       size={20}
+  //                       color={sortBy === option.key ? "#667eea" : "#6B7280"}
+  //                     />
+  //                     <Text
+  //                       className={`ml-3 text-base ${
+  //                         sortBy === option.key
+  //                           ? "text-primary-600 dark:text-primary-400 font-semibold"
+  //                           : "text-gray-700 dark:text-gray-300"
+  //                       }`}
+  //                     >
+  //                       {option.label}
+  //                     </Text>
+  //                   </Pressable>
+  //                 ))}
+  //               </View>
+  //             </View>
 
-            {/* Rating Filter */}
-            <View className="mb-6">
-              <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-                Minimum Rating
-              </Text>
-              <View className="flex-row items-center space-x-2">
-                {[0, 3, 3.5, 4, 4.5].map((rating) => (
-                  <Pressable
-                    key={rating}
-                    className={`px-4 py-2 rounded-full ${
-                      minRating === rating
-                        ? "bg-primary-100 dark:bg-primary-900"
-                        : "bg-gray-100 dark:bg-gray-700"
-                    }`}
-                    onPress={() => setMinRating(rating)}
-                  >
-                    <Text
-                      className={`text-sm ${
-                        minRating === rating
-                          ? "text-primary-600 dark:text-primary-400 font-semibold"
-                          : "text-gray-700 dark:text-gray-300"
-                      }`}
-                    >
-                      {rating === 0 ? "Any" : `${rating}+`}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
+  //             {/* Rating Filter */}
+  //             <View className="mb-6">
+  //               <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+  //                 Minimum Rating
+  //               </Text>
+  //               <View className="flex-row items-center space-x-2">
+  //                 {[0, 3, 3.5, 4, 4.5].map((rating) => (
+  //                   <Pressable
+  //                     key={rating}
+  //                     className={`px-4 py-2 rounded-full ${
+  //                       minRating === rating
+  //                         ? "bg-primary-100 dark:bg-primary-900"
+  //                         : "bg-gray-100 dark:bg-gray-700"
+  //                     }`}
+  //                     onPress={() => setMinRating(rating)}
+  //                   >
+  //                     <Text
+  //                       className={`text-sm ${
+  //                         minRating === rating
+  //                           ? "text-primary-600 dark:text-primary-400 font-semibold"
+  //                           : "text-gray-700 dark:text-gray-300"
+  //                       }`}
+  //                     >
+  //                       {rating === 0 ? "Any" : `${rating}+`}
+  //                     </Text>
+  //                   </Pressable>
+  //                 ))}
+  //               </View>
+  //             </View>
 
-            {/* Discount Filter */}
-            <View className="mb-6">
-              <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-                Maximum Discount
-              </Text>
-              <View className="flex-row items-center space-x-2">
-                {[100, 25, 20, 15, 10].map((discount) => (
-                  <Pressable
-                    key={discount}
-                    className={`px-4 py-2 rounded-full ${
-                      maxDiscount === discount
-                        ? "bg-primary-100 dark:bg-primary-900"
-                        : "bg-gray-100 dark:bg-gray-700"
-                    }`}
-                    onPress={() => setMaxDiscount(discount)}
-                  >
-                    <Text
-                      className={`text-sm ${
-                        maxDiscount === discount
-                          ? "text-primary-600 dark:text-primary-400 font-semibold"
-                          : "text-gray-700 dark:text-gray-300"
-                      }`}
-                    >
-                      {discount === 100 ? "Any" : `${discount}%+`}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
+  //             {/* Discount Filter */}
+  //             <View className="mb-6">
+  //               <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+  //                 Maximum Discount
+  //               </Text>
+  //               <View className="flex-row items-center space-x-2">
+  //                 {[100, 25, 20, 15, 10].map((discount) => (
+  //                   <Pressable
+  //                     key={discount}
+  //                     className={`px-4 py-2 rounded-full ${
+  //                       maxDiscount === discount
+  //                         ? "bg-primary-100 dark:bg-primary-900"
+  //                         : "bg-gray-100 dark:bg-gray-700"
+  //                     }`}
+  //                     onPress={() => setMaxDiscount(discount)}
+  //                   >
+  //                     <Text
+  //                       className={`text-sm ${
+  //                         maxDiscount === discount
+  //                           ? "text-primary-600 dark:text-primary-400 font-semibold"
+  //                           : "text-gray-700 dark:text-gray-300"
+  //                       }`}
+  //                     >
+  //                       {discount === 100 ? "Any" : `${discount}%+`}
+  //                     </Text>
+  //                   </Pressable>
+  //                 ))}
+  //               </View>
+  //             </View>
 
-            {/* Results Count */}
-            <View className="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4">
-              <Text className="text-center text-gray-600 dark:text-gray-400">
-                {filteredVendors.length} of {vendors.length} vendors match your
-                filters
-              </Text>
-            </View>
+  //             {/* Results Count */}
+  //             <View className="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4">
+  //               <Text className="text-center text-gray-600 dark:text-gray-400">
+  //                 {filteredVendors.length} of {vendors.length} vendors match your
+  //                 filters
+  //               </Text>
+  //             </View>
 
-            {/* Action Buttons */}
-            <View className="flex-row space-x-3">
-              <Pressable
-                className="flex-1 bg-gray-200 dark:bg-gray-600 rounded-xl py-3"
-                onPress={() => {
-                  setSortBy("name");
-                  setMinRating(0);
-                  setMaxDiscount(100);
-                  setSearchQuery("");
-                }}
-              >
-                <Text className="text-center text-gray-700 dark:text-gray-300 font-semibold">
-                  Reset
-                </Text>
-              </Pressable>
-              <Pressable
-                className="flex-1 bg-primary-600 dark:bg-primary-500 rounded-xl py-3"
-                onPress={() => setShowFilterModal(false)}
-              >
-                <Text className="text-center text-white font-semibold">
-                  Apply
-                </Text>
-              </Pressable>
-            </View>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
-  );
+  //             {/* Action Buttons */}
+  //             <View className="flex-row space-x-3">
+  //               <Pressable
+  //                 className="flex-1 bg-gray-200 dark:bg-gray-600 rounded-xl py-3"
+  //                 onPress={() => {
+  //                   setSortBy("name");
+  //                   setMinRating(0);
+  //                   setMaxDiscount(100);
+  //                   setSearchQuery("");
+  //                 }}
+  //               >
+  //                 <Text className="text-center text-gray-700 dark:text-gray-300 font-semibold">
+  //                   Reset
+  //                 </Text>
+  //               </Pressable>
+  //               <Pressable
+  //                 className="flex-1 bg-primary-600 dark:bg-primary-500 rounded-xl py-3"
+  //                 onPress={() => setShowFilterModal(false)}
+  //               >
+  //                 <Text className="text-center text-white font-semibold">
+  //                   Apply
+  //                 </Text>
+  //               </Pressable>
+  //             </View>
+  //           </ScrollView>
+  //         </View>
+  //       </View>
+  //     </Modal>
+  //   );
 
   return (
     <View className="flex-1 bg-gray-50 dark:bg-gray-900">
@@ -736,9 +811,9 @@ export default function CategoryDetailScreen() {
                 color="#6B7280"
               />
             </Pressable>
-            <Pressable className="p-2" onPress={() => setShowFilterModal(true)}>
+            {/* <Pressable className="p-2" onPress={() => setShowFilterModal(true)}>
               <Ionicons name="filter-outline" size={24} color="#6B7280" />
-            </Pressable>
+            </Pressable> */}
           </View>
         </View>
 
@@ -957,6 +1032,24 @@ export default function CategoryDetailScreen() {
               ))}
             </View>
           )
+        ) : vendors.length === 0 ? (
+          <View className="bg-white dark:bg-gray-800 rounded-2xl p-8 mb-6 shadow-sm">
+            <View className="items-center">
+              <Ionicons name="storefront-outline" size={48} color="#9CA3AF" />
+              <Text className="text-lg font-semibold text-gray-700 dark:text-gray-300 mt-4 mb-2">
+                No vendors yet
+              </Text>
+              <Text className="text-gray-500 dark:text-gray-400 text-center mb-4">
+                Be the first to add a vendor to this category
+              </Text>
+              <Pressable
+                className="bg-primary-600 dark:bg-primary-500 rounded-xl px-6 py-3"
+                onPress={() => setShowAddVendorModal(true)}
+              >
+                <Text className="text-white font-semibold">Add Vendor</Text>
+              </Pressable>
+            </View>
+          </View>
         ) : (
           <View className="bg-white dark:bg-gray-800 rounded-2xl p-8 mb-6 shadow-sm">
             <View className="items-center">
@@ -994,8 +1087,189 @@ export default function CategoryDetailScreen() {
         )}
       </ScrollView>
 
+      {/* Floating Action Button */}
+      <Pressable
+        className="absolute bottom-6 right-6 bg-primary-600 dark:bg-primary-500 rounded-full w-14 h-14 items-center justify-center shadow-lg"
+        style={{ bottom: insets.bottom + 24 }}
+        onPress={() => setShowAddVendorModal(true)}
+      >
+        <Ionicons name="add" size={28} color="#FFFFFF" />
+      </Pressable>
+
+      {/* Add Vendor Modal */}
+      <Modal
+        visible={showAddVendorModal}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowAddVendorModal(false)}
+      >
+        <View className="flex-1 bg-black/60 justify-end">
+          <Pressable
+            className="flex-1"
+            onPress={() => setShowAddVendorModal(false)}
+          />
+          <View className="bg-white dark:bg-gray-800 rounded-t-3xl max-h-[85%] shadow-2xl">
+            {/* Drag Handle */}
+            <View className="items-center pt-3 pb-2">
+              <View className="w-12 h-1 bg-gray-300 dark:bg-gray-600 rounded-full" />
+            </View>
+
+            {/* Header */}
+            <View className="flex-row items-center justify-between px-6 pt-2 pb-6 border-b border-gray-200 dark:border-gray-700">
+              <Text className="text-2xl font-bold text-gray-900 dark:text-white">
+                Add New Vendor
+              </Text>
+              <Pressable
+                className="w-10 h-10 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700"
+                onPress={() => setShowAddVendorModal(false)}
+              >
+                <Ionicons name="close" size={20} color="#6B7280" />
+              </Pressable>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              className="px-6"
+              contentContainerStyle={{ paddingBottom: 24 }}
+            >
+              {/* Vendor Name */}
+              <View className="mb-5">
+                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
+                  Vendor Name *
+                </Text>
+                <TextInput
+                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
+                  placeholder="Enter vendor name"
+                  placeholderTextColor="#9CA3AF"
+                  value={newVendor.name}
+                  onChangeText={(text) =>
+                    setNewVendor({ ...newVendor, name: text })
+                  }
+                />
+              </View>
+
+              {/* Logo */}
+              <View className="mb-5">
+                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
+                  Logo Emoji
+                </Text>
+                <View className="items-center">
+                  <TextInput
+                    className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white text-3xl text-center border border-gray-200 dark:border-gray-600 w-20"
+                    placeholder="🏪"
+                    placeholderTextColor="#9CA3AF"
+                    value={newVendor.logo}
+                    onChangeText={(text) =>
+                      setNewVendor({ ...newVendor, logo: text || "🏪" })
+                    }
+                    maxLength={2}
+                  />
+                </View>
+              </View>
+
+              {/* Discount */}
+              <View className="mb-5">
+                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
+                  Discount (%) *
+                </Text>
+                <TextInput
+                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
+                  placeholder="e.g., 15"
+                  placeholderTextColor="#9CA3AF"
+                  value={newVendor.discount}
+                  onChangeText={(text) =>
+                    setNewVendor({ ...newVendor, discount: text })
+                  }
+                  keyboardType="numeric"
+                />
+              </View>
+
+              {/* Distance */}
+              <View className="mb-5">
+                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
+                  Distance (km) *
+                </Text>
+                <TextInput
+                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
+                  placeholder="e.g., 1.5"
+                  placeholderTextColor="#9CA3AF"
+                  value={newVendor.distance}
+                  onChangeText={(text) =>
+                    setNewVendor({ ...newVendor, distance: text })
+                  }
+                  keyboardType="decimal-pad"
+                />
+              </View>
+
+              {/* Rating */}
+              <View className="mb-5">
+                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
+                  Rating (0-5) *
+                </Text>
+                <TextInput
+                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
+                  placeholder="e.g., 4.5"
+                  placeholderTextColor="#9CA3AF"
+                  value={newVendor.rating}
+                  onChangeText={(text) =>
+                    setNewVendor({ ...newVendor, rating: text })
+                  }
+                  keyboardType="decimal-pad"
+                />
+              </View>
+
+              {/* Location (Optional) */}
+              <View className="mb-6">
+                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
+                  Location (Optional)
+                </Text>
+                <TextInput
+                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
+                  placeholder="e.g., Dhaka"
+                  placeholderTextColor="#9CA3AF"
+                  value={newVendor.location}
+                  onChangeText={(text) =>
+                    setNewVendor({ ...newVendor, location: text })
+                  }
+                />
+              </View>
+
+              {/* Action Buttons */}
+              <View className="flex-row gap-3 pt-2">
+                <Pressable
+                  className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-xl py-4 items-center justify-center active:opacity-70"
+                  onPress={() => {
+                    setShowAddVendorModal(false);
+                    setNewVendor({
+                      name: "",
+                      logo: "🏪",
+                      discount: "",
+                      distance: "",
+                      rating: "",
+                      location: "",
+                    });
+                  }}
+                >
+                  <Text className="text-gray-700 dark:text-gray-300 font-semibold text-base">
+                    Cancel
+                  </Text>
+                </Pressable>
+                <Pressable
+                  className="flex-1 bg-primary-600 dark:bg-primary-500 rounded-xl py-4 items-center justify-center shadow-lg active:opacity-80"
+                  onPress={handleAddVendor}
+                >
+                  <Text className="text-white font-semibold text-base">
+                    Add Vendor
+                  </Text>
+                </Pressable>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
       {/* Filter Modal */}
-      <FilterModal />
+      {/* <FilterModal /> */}
     </View>
   );
 }

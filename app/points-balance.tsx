@@ -1,16 +1,21 @@
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  FontScalingStyles,
+  useRTLAndFontScaling,
+} from "../constants/RTLSupport";
 
 // Mock data
-const userPoints = {
+const userTaka = {
   current: 1250,
   total: 2000,
   level: "Silver",
   nextLevel: "Gold",
-  nextLevelPoints: 750,
+  nextLevelTaka: 750,
 };
 
 const userBalance = {
@@ -65,7 +70,7 @@ const rewards = [
   {
     id: 1,
     name: "৳50 Cashback",
-    points: 500,
+    takaRequired: 500,
     description: "Get ৳50 cashback on your next purchase",
     icon: "💰",
     available: true,
@@ -73,7 +78,7 @@ const rewards = [
   {
     id: 2,
     name: "Free Delivery",
-    points: 300,
+    takaRequired: 300,
     description: "Free delivery on your next order",
     icon: "🚚",
     available: true,
@@ -81,7 +86,7 @@ const rewards = [
   {
     id: 3,
     name: "Premium Support",
-    points: 1000,
+    takaRequired: 1000,
     description: "Priority customer support for 1 month",
     icon: "⭐",
     available: false,
@@ -89,7 +94,7 @@ const rewards = [
   {
     id: 4,
     name: "৳100 Discount",
-    points: 800,
+    takaRequired: 800,
     description: "৳100 off on purchases above ৳1000",
     icon: "🎫",
     available: true,
@@ -98,61 +103,163 @@ const rewards = [
 
 export default function PointsBalanceScreen() {
   const insets = useSafeAreaInsets();
+  const colorScheme = useColorScheme();
+  const { getFlexDirection, styles: rtlStyles } = useRTLAndFontScaling();
   const [selectedTab, setSelectedTab] = useState<"transactions" | "rewards">(
     "transactions"
   );
 
-  const progressPercentage = (userPoints.current / userPoints.total) * 100;
+  const progressPercentage = (userTaka.current / userTaka.total) * 100;
+
+  const colors = {
+    background: colorScheme === "dark" ? "#1F2937" : "#F2F2F7",
+    cardBackground: colorScheme === "dark" ? "#374151" : "#FFFFFF",
+    textPrimary: colorScheme === "dark" ? "#F9FAFB" : "#1A1A1A",
+    textSecondary: colorScheme === "dark" ? "#9CA3AF" : "#687076",
+    borderColor: colorScheme === "dark" ? "#4B5563" : "#E5E5E5",
+    iconBackground: colorScheme === "dark" ? "#4B5563" : "#F2F2F7",
+    primary: "#007AFF",
+  };
+
+  const handleBack = () => {
+    // In case there's no navigation history, fall back to offers tab
+    // @ts-ignore canGoBack may exist at runtime
+    if (
+      typeof (router as any).canGoBack === "function" &&
+      (router as any).canGoBack()
+    ) {
+      router.back();
+    } else {
+      router.replace("/(tabs)/offers");
+    }
+  };
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        ...rtlStyles.layout.auto,
+      }}
+    >
+      <Stack.Screen options={{ headerShown: false }} />
+      {/* Header with Logo */}
       <View
-        className="bg-white dark:bg-gray-800 px-4 pb-4 border-b border-gray-200 dark:border-gray-700"
-        style={{ paddingTop: insets.top + 12 }}
+        style={{
+          backgroundColor: colors.cardBackground,
+          paddingTop: insets.top + 10,
+          paddingBottom: 20,
+          paddingHorizontal: 20,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.borderColor,
+          ...rtlStyles.layout.auto,
+        }}
       >
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center">
-            <Pressable onPress={() => router.back()} className="mr-3 p-2">
-              <Ionicons name="arrow-back" size={24} color="#6B7280" />
+        <View
+          style={{
+            flexDirection: getFlexDirection("row"),
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <View
+            style={{
+              flexDirection: getFlexDirection("row"),
+              alignItems: "center",
+            }}
+          >
+            <Pressable
+              onPress={handleBack}
+              style={{ marginRight: 12, padding: 8 }}
+            >
+              <Ionicons
+                name="arrow-back"
+                size={24}
+                color={colors.textPrimary}
+              />
             </Pressable>
-            <Text className="text-xl font-bold text-gray-900 dark:text-white">
-              Points & Balance
-            </Text>
+            <View
+              style={{
+                flexDirection: getFlexDirection("row"),
+                alignItems: "center",
+              }}
+            >
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  backgroundColor: colors.primary,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  marginRight: 12,
+                }}
+              >
+                <Text
+                  style={{
+                    color: "#FFFFFF",
+                    fontWeight: "bold",
+                    ...FontScalingStyles.text.lg(),
+                  }}
+                >
+                  TY
+                </Text>
+              </View>
+              <View>
+                <Text
+                  style={{
+                    fontWeight: "bold",
+                    color: colors.textPrimary,
+                    ...FontScalingStyles.text.xl(),
+                    ...rtlStyles.text.auto,
+                  }}
+                >
+                  Thank You BD
+                </Text>
+                <Text
+                  style={{
+                    color: colors.textSecondary,
+                    ...FontScalingStyles.text.sm(),
+                    ...rtlStyles.text.auto,
+                  }}
+                >
+                  Balance & Taka
+                </Text>
+              </View>
+            </View>
           </View>
-          <Pressable className="p-2">
-            <Ionicons name="help-circle-outline" size={24} color="#6B7280" />
-          </Pressable>
         </View>
       </View>
 
       {/* Content */}
       <ScrollView
-        className="flex-1 px-4 pt-4"
+        style={{
+          flex: 1,
+          paddingHorizontal: 16,
+          paddingTop: 16,
+        }}
         contentContainerStyle={{
           paddingBottom: 100,
-          paddingTop: 8,
+          paddingTop: 16,
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Points Section */}
-        <View className="bg-gradient-to-r from-purple-500 to-pink-600 rounded-2xl p-6 mb-6">
+        {/* Taka Section */}
+        <View className="bg-neutral-400 rounded-2xl p-6 mb-6">
           <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-white text-lg font-semibold">
-              Your Points
-            </Text>
+            <Text className="text-white text-lg font-semibold">Your Taka</Text>
             <View className="bg-white/20 rounded-full px-3 py-1">
               <Text className="text-white text-sm font-medium">
-                {userPoints.level}
+                {userTaka.level}
               </Text>
             </View>
           </View>
 
           <Text className="text-white text-3xl font-bold mb-2">
-            {userPoints.current.toLocaleString()}
+            ৳ {userTaka.current.toLocaleString()}
           </Text>
           <Text className="text-white/80 text-sm mb-4">
-            {userPoints.nextLevelPoints} points to {userPoints.nextLevel}
+            ৳ {userTaka.nextLevelTaka} more taka to {userTaka.nextLevel}
           </Text>
 
           {/* Progress Bar */}
@@ -163,7 +270,7 @@ export default function PointsBalanceScreen() {
             />
           </View>
           <Text className="text-white/80 text-xs">
-            {userPoints.current} / {userPoints.total} points
+            ৳ {userTaka.current} / ৳ {userTaka.total} taka
           </Text>
         </View>
 
@@ -275,7 +382,7 @@ export default function PointsBalanceScreen() {
             {rewards.map((reward) => (
               <View
                 key={reward.id}
-                className={`bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border-2 ${
+                className={`bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border-2 mb-2 ${
                   reward.available
                     ? "border-transparent"
                     : "border-gray-200 dark:border-gray-700"
@@ -295,10 +402,10 @@ export default function PointsBalanceScreen() {
                   </View>
                   <View className="items-end">
                     <Text className="text-gray-900 dark:text-white font-bold text-lg">
-                      {reward.points}
+                      ৳ {reward.takaRequired}
                     </Text>
                     <Text className="text-gray-500 dark:text-gray-400 text-sm">
-                      points
+                      taka
                     </Text>
                   </View>
                 </View>
@@ -306,27 +413,28 @@ export default function PointsBalanceScreen() {
                 <Pressable
                   className={`rounded-xl py-3 px-4 items-center ${
                     reward.available
-                      ? userPoints.current >= reward.points
+                      ? userTaka.current >= reward.takaRequired
                         ? "bg-primary-600 dark:bg-primary-500"
                         : "bg-gray-200 dark:bg-gray-700"
                       : "bg-gray-200 dark:bg-gray-700"
                   }`}
                   disabled={
-                    !reward.available || userPoints.current < reward.points
+                    !reward.available || userTaka.current < reward.takaRequired
                   }
                 >
                   <Text
                     className={`font-semibold ${
-                      reward.available && userPoints.current >= reward.points
+                      reward.available &&
+                      userTaka.current >= reward.takaRequired
                         ? "text-white"
                         : "text-gray-500 dark:text-gray-400"
                     }`}
                   >
                     {!reward.available
                       ? "Coming Soon"
-                      : userPoints.current >= reward.points
+                      : userTaka.current >= reward.takaRequired
                         ? "Redeem Now"
-                        : `Need ${reward.points - userPoints.current} more points`}
+                        : `Need ৳ ${reward.takaRequired - userTaka.current} more taka`}
                   </Text>
                 </Pressable>
               </View>
@@ -335,7 +443,7 @@ export default function PointsBalanceScreen() {
         )}
 
         {/* Quick Actions */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
+        {/* <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
           <Text className="text-lg font-bold text-gray-900 dark:text-white mb-4">
             Quick Actions
           </Text>
@@ -368,7 +476,7 @@ export default function PointsBalanceScreen() {
               </Text>
             </Pressable>
           </View>
-        </View>
+        </View> */}
       </ScrollView>
     </View>
   );

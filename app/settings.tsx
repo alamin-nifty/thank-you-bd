@@ -146,7 +146,7 @@ export default function SettingsScreen() {
         </View>
 
         {/* App Settings */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
+        {/* <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
           <Text className="text-lg font-bold text-gray-900 dark:text-white mb-4">
             App Settings
           </Text>
@@ -218,7 +218,7 @@ export default function SettingsScreen() {
               </View>
             </Pressable>
           </View>
-        </View>
+        </View> */}
 
         {/* Privacy & Security */}
         <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">

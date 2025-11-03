@@ -1,28 +1,158 @@
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
+import React from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AccessibilityRoles } from "../../constants/Accessibility";
+import {
+  FontScalingStyles,
+  useRTLAndFontScaling,
+} from "../../constants/RTLSupport";
+import { TouchTargetConfigs } from "../../constants/TouchTargets";
+
+// Mock user balance (same as homepage)
+const userBalance = {
+  current: 1250,
+  name: "Rashida Rahman",
+};
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const colorScheme = useColorScheme();
+  const { getFlexDirection, styles: rtlStyles } = useRTLAndFontScaling();
+
+  const colors = {
+    background: colorScheme === "dark" ? "#1F2937" : "#F2F2F7",
+    cardBackground: colorScheme === "dark" ? "#374151" : "#FFFFFF",
+    textPrimary: colorScheme === "dark" ? "#F9FAFB" : "#1A1A1A",
+    textSecondary: colorScheme === "dark" ? "#9CA3AF" : "#687076",
+    borderColor: colorScheme === "dark" ? "#4B5563" : "#E5E5E5",
+    iconBackground: colorScheme === "dark" ? "#4B5563" : "#F2F2F7",
+    primary: "#007AFF",
+  };
+
+  const handleNotificationsPress = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  };
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        ...rtlStyles.layout.auto,
+      }}
+      accessible={true}
+      accessibilityLabel="Profile screen"
+      accessibilityRole={AccessibilityRoles.TEXT}
+    >
+      {/* Header with Logo and User Info */}
       <View
-        className="bg-white dark:bg-gray-800 px-4 pb-4 border-b border-gray-200 dark:border-gray-700"
-        style={{ paddingTop: insets.top + 12 }}
+        style={{
+          backgroundColor: colors.cardBackground,
+          paddingTop: insets.top + 10,
+          paddingBottom: 20,
+          paddingHorizontal: 20,
+          borderBottomWidth: 1,
+          borderBottomColor: colors.borderColor,
+          ...rtlStyles.layout.auto,
+        }}
       >
-        <Text className="text-xl font-bold text-gray-900 dark:text-white text-center">
-          Profile
-        </Text>
+        <View
+          style={{
+            flexDirection: getFlexDirection("row"),
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 16,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: getFlexDirection("row"),
+              alignItems: "center",
+            }}
+          >
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: colors.primary,
+                justifyContent: "center",
+                alignItems: "center",
+                marginRight: 12,
+              }}
+              accessible={true}
+              accessibilityLabel="Thank You BD app logo"
+              accessibilityRole={AccessibilityRoles.IMAGE}
+            >
+              <Text
+                style={{
+                  color: "#FFFFFF",
+                  fontWeight: "bold",
+                  ...FontScalingStyles.text.lg(),
+                }}
+              >
+                TY
+              </Text>
+            </View>
+            <View>
+              <Text
+                style={{
+                  fontWeight: "bold",
+                  color: colors.textPrimary,
+                  ...FontScalingStyles.text.xl(),
+                  ...rtlStyles.text.auto,
+                }}
+              >
+                Thank You BD
+              </Text>
+              <Text
+                style={{
+                  color: colors.textSecondary,
+                  ...FontScalingStyles.text.sm(),
+                  ...rtlStyles.text.auto,
+                }}
+              >
+                Profile
+              </Text>
+            </View>
+          </View>
+
+          <Pressable
+            style={[
+              TouchTargetConfigs.button.icon,
+              {
+                backgroundColor: colors.iconBackground,
+                borderRadius: 22,
+              },
+            ]}
+            accessible={true}
+            accessibilityLabel="Notification button"
+            accessibilityHint="Tap to view notifications"
+            accessibilityRole={AccessibilityRoles.BUTTON}
+            onPress={handleNotificationsPress}
+          >
+            <Ionicons
+              name="notifications-outline"
+              size={24}
+              color={colors.primary}
+            />
+          </Pressable>
+        </View>
       </View>
 
       {/* Profile Content */}
       <ScrollView
-        className="flex-1 px-4 pt-6"
+        style={{
+          flex: 1,
+          paddingHorizontal: 16,
+          paddingTop: 16,
+        }}
         contentContainerStyle={{
           paddingBottom: 100, // Extra padding for tab bar
-          paddingTop: 8,
+          paddingTop: 16,
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -33,10 +163,10 @@ export default function ProfileScreen() {
               <Ionicons name="person" size={40} color="#6B7280" />
             </View>
             <Text className="text-xl font-bold text-gray-900 dark:text-white">
-              John Doe
+              {userBalance.name}
             </Text>
             <Text className="text-gray-600 dark:text-gray-400">
-              john.doe@example.com
+              rashida.rahman@example.com
             </Text>
             <View className="bg-yellow-100 dark:bg-yellow-900 rounded-full px-3 py-1 mt-2">
               <Text className="text-yellow-700 dark:text-yellow-300 text-sm font-semibold">
@@ -48,7 +178,7 @@ export default function ProfileScreen() {
           <View className="flex-row justify-around">
             <View className="items-center">
               <Text className="text-2xl font-bold text-gray-900 dark:text-white">
-                2,450
+                {userBalance.current.toLocaleString()}
               </Text>
               <Text className="text-gray-600 dark:text-gray-400 text-sm">
                 Points
@@ -56,7 +186,7 @@ export default function ProfileScreen() {
             </View>
             <View className="items-center">
               <Text className="text-2xl font-bold text-gray-900 dark:text-white">
-                $24.50
+                ৳ {userBalance.current.toLocaleString()}
               </Text>
               <Text className="text-gray-600 dark:text-gray-400 text-sm">
                 Balance
@@ -131,7 +261,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* App Settings */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
+        {/* <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
           <Text className="text-lg font-bold text-gray-900 dark:text-white mb-4">
             App Settings
           </Text>
@@ -185,7 +315,7 @@ export default function ProfileScreen() {
               <Ionicons name="chevron-forward" size={20} color="#6B7280" />
             </Pressable>
           </View>
-        </View>
+        </View> */}
 
         {/* My Membership */}
         <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
@@ -208,7 +338,7 @@ export default function ProfileScreen() {
             {/* Member Name & Membership */}
             <View className="flex-row items-center justify-between mb-2">
               <Text className="text-xl font-bold text-gray-900 dark:text-white">
-                John Doe
+                {userBalance.name}
               </Text>
               <View className="px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-800">
                 <Text className="text-yellow-700 dark:text-yellow-200 font-semibold text-xs">

@@ -4,18 +4,28 @@
   },
   "build": {
     "development": {
-      "developmentClient": true,
-      "distribution": "internal"
+      "android": {
+        "gradleCommand": ":app:assembleRelease",
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": false,
+        "buildConfiguration": "Release",
+        "credentialsSource": "local"
+      }
     },
     "preview": {
       "distribution": "internal",
       "android": {
-        "buildType": "apk"
+        "buildType": "app-bundle"
       }
     },
     "production": {
       "android": {
-        "buildType": "app-bundle"
+        "gradleCommand": ":app:bundleRelease",
+        "buildType": "app-bundle",
+        "releaseChannel": "production",
+        "credentialsSource": "local"
       }
     }
   },

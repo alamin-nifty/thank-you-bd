@@ -3,9 +3,14 @@ import { useEffect } from "react";
 
 export default function Index() {
   useEffect(() => {
-    // Wait for navigation to be ready before redirecting
+    // Old landing redirect (commented out per request):
+    // const timeout = setTimeout(() => {
+    //   router.replace("/splash");
+    // }, 0);
+
+    // New landing: go directly to Offers tab (home)
     const timeout = setTimeout(() => {
-      router.replace("/splash");
+      router.replace("/(tabs)/offers");
     }, 0);
     return () => clearTimeout(timeout);
   }, []);

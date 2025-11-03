@@ -16,7 +16,7 @@ const userData = {
     status: "Active",
   },
   stats: {
-    totalPoints: 1250,
+    totalTaka: 1250,
     totalSavings: "৳2,450",
     totalPurchases: 23,
   },
@@ -106,10 +106,10 @@ export default function ProfileScreen() {
           <View className="flex-row justify-between">
             <View className="items-center flex-1">
               <Text className="text-2xl font-bold text-gray-900 dark:text-white">
-                {userData.stats.totalPoints}
+                ৳ {userData.stats.totalTaka}
               </Text>
               <Text className="text-gray-600 dark:text-gray-400 text-sm">
-                Points
+                Taka
               </Text>
             </View>
             <View className="items-center flex-1">
@@ -186,7 +186,7 @@ export default function ProfileScreen() {
             >
               <Ionicons name="star-outline" size={24} color="#667eea" />
               <Text className="text-gray-900 dark:text-white font-semibold ml-3 flex-1">
-                Points & Balance
+                Taka & Balance
               </Text>
               <Ionicons name="chevron-forward" size={20} color="#6B7280" />
             </Pressable>

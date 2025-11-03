@@ -10,6 +10,7 @@ export default function TabLayout() {
 
   return (
     <Tabs
+      initialRouteName="offers"
       screenOptions={{
         tabBarActiveTintColor: "#667eea",
         tabBarInactiveTintColor: "#9CA3AF",
@@ -24,13 +25,17 @@ export default function TabLayout() {
         },
       }}
     >
+      {/* Hidden screen used for stack navigation within the tabs group */}
+      <Tabs.Screen name="category-detail" options={{ href: null }} />
+      {/* Home tab hidden per request (kept for reference) */}
+      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
-        name="index"
+        name="offers"
         options={{
-          title: "Home",
+          title: "Offers",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? "home" : "home-outline"}
+              name={focused ? "pricetags" : "pricetags-outline"}
               size={24}
               color={color}
             />
@@ -40,10 +45,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          title: "Categories",
+          title: "Earn Points",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? "grid" : "grid-outline"}
+              name={focused ? "gift" : "gift-outline"}
               size={24}
               color={color}
             />
@@ -57,19 +62,6 @@ export default function TabLayout() {
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? "search" : "search-outline"}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="offers"
-        options={{
-          title: "Offers",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "pricetags" : "pricetags-outline"}
               size={24}
               color={color}
             />

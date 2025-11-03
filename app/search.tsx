@@ -238,11 +238,11 @@ export default function SearchScreen() {
               <Text className="text-lg font-bold text-gray-900 dark:text-white mb-3">
                 Popular Categories
               </Text>
-              <View className="grid grid-cols-2 gap-3">
+              <View className="flex-row flex-wrap justify-between">
                 {categories.map((category, index) => (
                   <Pressable
                     key={index}
-                    className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm"
+                    className="w-[48%] bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm mb-3"
                     onPress={() => handleCategoryPress(category.name)}
                   >
                     <View className="items-center">
