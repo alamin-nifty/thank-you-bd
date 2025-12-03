@@ -1,4 +1,3 @@
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React from "react";
@@ -19,16 +18,15 @@ const userBalance = {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const colorScheme = useColorScheme();
   const { getFlexDirection, styles: rtlStyles } = useRTLAndFontScaling();
 
   const colors = {
-    background: colorScheme === "dark" ? "#1F2937" : "#F2F2F7",
-    cardBackground: colorScheme === "dark" ? "#374151" : "#FFFFFF",
-    textPrimary: colorScheme === "dark" ? "#F9FAFB" : "#1A1A1A",
-    textSecondary: colorScheme === "dark" ? "#9CA3AF" : "#687076",
-    borderColor: colorScheme === "dark" ? "#4B5563" : "#E5E5E5",
-    iconBackground: colorScheme === "dark" ? "#4B5563" : "#F2F2F7",
+    background: "#F2F2F7",
+    cardBackground: "#FFFFFF",
+    textPrimary: "#1A1A1A",
+    textSecondary: "#687076",
+    borderColor: "#E5E5E5",
+    iconBackground: "#F2F2F7",
     primary: "#007AFF",
   };
 
@@ -78,7 +76,6 @@ export default function ProfileScreen() {
                 width: 40,
                 height: 40,
                 borderRadius: 20,
-                backgroundColor: colors.primary,
                 justifyContent: "center",
                 alignItems: "center",
                 marginRight: 12,
@@ -87,15 +84,11 @@ export default function ProfileScreen() {
               accessibilityLabel="Thank You BD app logo"
               accessibilityRole={AccessibilityRoles.IMAGE}
             >
-              <Text
-                style={{
-                  color: "#FFFFFF",
-                  fontWeight: "bold",
-                  ...FontScalingStyles.text.lg(),
-                }}
-              >
-                TY
-              </Text>
+              <Image
+                source={require("../../assets/images/tylogo.png")}
+                style={{ width: 40, height: 40 }}
+                resizeMode="contain"
+              />
             </View>
             <View>
               <Text
@@ -157,19 +150,19 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* User Info */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
+        <View className="bg-white rounded-2xl p-6 mb-6 shadow-sm">
           <View className="items-center mb-6">
-            <View className="w-20 h-20 bg-gray-300 dark:bg-gray-600 rounded-full items-center justify-center mb-4">
+            <View className="w-20 h-20 bg-gray-300 rounded-full items-center justify-center mb-4">
               <Ionicons name="person" size={40} color="#6B7280" />
             </View>
-            <Text className="text-xl font-bold text-gray-900 dark:text-white">
+            <Text className="text-xl font-bold text-gray-900">
               {userBalance.name}
             </Text>
-            <Text className="text-gray-600 dark:text-gray-400">
+            <Text className="text-gray-600">
               rashida.rahman@example.com
             </Text>
-            <View className="bg-yellow-100 dark:bg-yellow-900 rounded-full px-3 py-1 mt-2">
-              <Text className="text-yellow-700 dark:text-yellow-300 text-sm font-semibold">
+            <View className="bg-yellow-100 rounded-full px-3 py-1 mt-2">
+              <Text className="text-yellow-700 text-sm font-semibold">
                 Gold Member
               </Text>
             </View>
@@ -177,26 +170,18 @@ export default function ProfileScreen() {
 
           <View className="flex-row justify-around">
             <View className="items-center">
-              <Text className="text-2xl font-bold text-gray-900 dark:text-white">
+              <Text className="text-2xl font-bold text-gray-900">
                 {userBalance.current.toLocaleString()}
               </Text>
-              <Text className="text-gray-600 dark:text-gray-400 text-sm">
+              <Text className="text-gray-600 text-sm">
                 Points
               </Text>
             </View>
             <View className="items-center">
-              <Text className="text-2xl font-bold text-gray-900 dark:text-white">
-                ৳ {userBalance.current.toLocaleString()}
-              </Text>
-              <Text className="text-gray-600 dark:text-gray-400 text-sm">
-                Balance
-              </Text>
-            </View>
-            <View className="items-center">
-              <Text className="text-2xl font-bold text-gray-900 dark:text-white">
+              <Text className="text-2xl font-bold text-gray-900">
                 15
               </Text>
-              <Text className="text-gray-600 dark:text-gray-400 text-sm">
+              <Text className="text-gray-600 text-sm">
                 Rewards
               </Text>
             </View>
@@ -204,8 +189,8 @@ export default function ProfileScreen() {
         </View>
 
         {/* Account Settings */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
-          <Text className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+        <View className="bg-white rounded-2xl p-6 mb-6 shadow-sm">
+          <Text className="text-lg font-bold text-gray-900 mb-4">
             Account Settings
           </Text>
 
@@ -213,7 +198,7 @@ export default function ProfileScreen() {
             <Pressable className="flex-row items-center justify-between py-3">
               <View className="flex-row items-center">
                 <Ionicons name="person-outline" size={20} color="#6B7280" />
-                <Text className="text-gray-900 dark:text-white ml-3">
+                <Text className="text-gray-900 ml-3">
                   Edit Profile
                 </Text>
               </View>
@@ -227,7 +212,7 @@ export default function ProfileScreen() {
                   size={20}
                   color="#6B7280"
                 />
-                <Text className="text-gray-900 dark:text-white ml-3">
+                <Text className="text-gray-900 ml-3">
                   Notifications
                 </Text>
               </View>
@@ -241,7 +226,7 @@ export default function ProfileScreen() {
                   size={20}
                   color="#6B7280"
                 />
-                <Text className="text-gray-900 dark:text-white ml-3">
+                <Text className="text-gray-900 ml-3">
                   Privacy & Security
                 </Text>
               </View>
@@ -251,7 +236,7 @@ export default function ProfileScreen() {
             <Pressable className="flex-row items-center justify-between py-3">
               <View className="flex-row items-center">
                 <Ionicons name="card-outline" size={20} color="#6B7280" />
-                <Text className="text-gray-900 dark:text-white ml-3">
+                <Text className="text-gray-900 ml-3">
                   Payment Methods
                 </Text>
               </View>
@@ -261,8 +246,8 @@ export default function ProfileScreen() {
         </View>
 
         {/* App Settings */}
-        {/* <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
-          <Text className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+        {/* <View className="bg-white rounded-2xl p-6 mb-6 shadow-sm">
+          <Text className="text-lg font-bold text-gray-900 mb-4">
             App Settings
           </Text>
 
@@ -270,7 +255,7 @@ export default function ProfileScreen() {
             <Pressable className="flex-row items-center justify-between py-3">
               <View className="flex-row items-center">
                 <Ionicons name="moon-outline" size={20} color="#6B7280" />
-                <Text className="text-gray-900 dark:text-white ml-3">
+                <Text className="text-gray-900 ml-3">
                   Dark Mode
                 </Text>
               </View>
@@ -280,7 +265,7 @@ export default function ProfileScreen() {
             <Pressable className="flex-row items-center justify-between py-3">
               <View className="flex-row items-center">
                 <Ionicons name="language-outline" size={20} color="#6B7280" />
-                <Text className="text-gray-900 dark:text-white ml-3">
+                <Text className="text-gray-900 ml-3">
                   Language
                 </Text>
               </View>
@@ -294,7 +279,7 @@ export default function ProfileScreen() {
                   size={20}
                   color="#6B7280"
                 />
-                <Text className="text-gray-900 dark:text-white ml-3">
+                <Text className="text-gray-900 ml-3">
                   Help & Support
                 </Text>
               </View>
@@ -308,7 +293,7 @@ export default function ProfileScreen() {
                   size={20}
                   color="#6B7280"
                 />
-                <Text className="text-gray-900 dark:text-white ml-3">
+                <Text className="text-gray-900 ml-3">
                   About
                 </Text>
               </View>
@@ -318,15 +303,15 @@ export default function ProfileScreen() {
         </View> */}
 
         {/* My Membership */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
-          <Text className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+        <View className="bg-white rounded-2xl p-6 mb-6 shadow-sm">
+          <Text className="text-lg font-bold text-gray-900 mb-4">
             My Membership
           </Text>
           {/* Card UI Inline */}
-          <View className="rounded-3xl p-6 shadow-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 mb-4">
+          <View className="rounded-3xl p-6 shadow-lg bg-white border border-gray-200 mb-4">
             {/* Card Header */}
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-lg font-bold text-gray-900 dark:text-white">
+              <Text className="text-lg font-bold text-gray-900">
                 Thank You BD
               </Text>
               <Image
@@ -337,30 +322,30 @@ export default function ProfileScreen() {
             </View>
             {/* Member Name & Membership */}
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-xl font-bold text-gray-900 dark:text-white">
+              <Text className="text-xl font-bold text-gray-900">
                 {userBalance.name}
               </Text>
-              <View className="px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-800">
-                <Text className="text-yellow-700 dark:text-yellow-200 font-semibold text-xs">
+              <View className="px-3 py-1 rounded-full bg-yellow-100">
+                <Text className="text-yellow-700 font-semibold text-xs">
                   Gold Membership
                 </Text>
               </View>
             </View>
             {/* Card Number */}
-            <Text className="text-2xl font-mono font-bold tracking-widest text-gray-900 dark:text-white mb-4">
+            <Text className="text-2xl font-mono font-bold tracking-widest text-gray-900 mb-4">
               **** **** **** 1234
             </Text>
             {/* Expiry & QR */}
             <View className="flex-row items-center justify-between mt-2">
               <View>
-                <Text className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                <Text className="text-xs text-gray-500 mb-1">
                   Expires
                 </Text>
-                <Text className="text-base font-semibold text-gray-900 dark:text-white">
+                <Text className="text-base font-semibold text-gray-900">
                   12/25
                 </Text>
               </View>
-              <View className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-xl items-center justify-center overflow-hidden">
+              <View className="w-16 h-16 bg-gray-100 rounded-xl items-center justify-center overflow-hidden">
                 <Image
                   source={{
                     uri: "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=ThankYouBD-1234",
@@ -374,7 +359,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Logout */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
+        <View className="bg-white rounded-2xl p-6 mb-6 shadow-sm">
           <Pressable className="flex-row items-center justify-center py-3">
             <Ionicons name="log-out-outline" size={20} color="#EF4444" />
             <Text className="text-red-500 font-semibold ml-3">Log Out</Text>

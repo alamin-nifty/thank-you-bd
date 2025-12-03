@@ -8,7 +8,7 @@ export default function Index() {
     //   router.replace("/splash");
     // }, 0);
 
-    // New landing: go directly to Offers tab (home)
+    // Landing: go directly to Categories tab
     const timeout = setTimeout(() => {
       router.replace("/(tabs)/offers");
     }, 0);

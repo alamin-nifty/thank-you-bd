@@ -9,9 +9,12 @@ WebBrowser.maybeCompleteAuthSession();
 interface User {
   id: string;
   name: string;
-  email: string;
+  email?: string;
+  phone?: string;
+  userCode?: string; // last 6 digits of phone
+  vendorLink?: string; // shareable link with rotating token
   avatar?: string;
-  provider: "google" | "facebook" | "email";
+  provider: "google" | "facebook" | "email" | "phone";
 }
 
 interface AuthState {
@@ -238,6 +241,61 @@ export const useAuth = () => {
     }
   };
 
+  const generateUserCodeFromPhone = (phone: string): string => {
+    // Normalize to digits and take last 6
+    const digits = phone.replace(/\D/g, "");
+    return digits.slice(-6).padStart(6, "0");
+  };
+
+  const generateVendorLink = (userCode: string): string => {
+    const token = Math.random().toString(36).slice(2, 10);
+    // Demo vendor link format; in production this would be API-provided
+    return `https://thankyoubd.app/u/${userCode}?t=${token}`;
+  };
+
+  const rotateVendorLink = async (): Promise<string | null> => {
+    if (!authState.user?.userCode) return null;
+    const newLink = generateVendorLink(authState.user.userCode);
+    const updated = { ...authState.user, vendorLink: newLink };
+    setAuthState((prev) => ({ ...prev, user: updated }));
+    await saveUserToStorage(updated);
+    return newLink;
+  };
+
+  const handlePhoneRegister = async (name: string, phone: string) => {
+    try {
+      setAuthState((prev) => ({ ...prev, isLoading: true }));
+
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
+      const userCode = generateUserCodeFromPhone(phone);
+      const vendorLink = generateVendorLink(userCode);
+
+      const mockUser: User = {
+        id: "phone_" + Date.now(),
+        name,
+        phone,
+        userCode,
+        vendorLink,
+        provider: "phone",
+      };
+
+      setAuthState({
+        user: mockUser,
+        isLoading: false,
+        isAuthenticated: true,
+      });
+
+      await saveUserToStorage(mockUser);
+      return { success: true, user: mockUser };
+    } catch (error) {
+      console.error("Phone registration error:", error);
+      setAuthState((prev) => ({ ...prev, isLoading: false }));
+      return { success: false, error: "Phone registration failed" };
+    }
+  };
+
   const logout = async () => {
     try {
       setAuthState((prev) => ({ ...prev, isLoading: true }));
@@ -267,6 +325,8 @@ export const useAuth = () => {
     handleFacebookLogin,
     handleEmailLogin,
     handleEmailRegister,
+    handlePhoneRegister,
+    rotateVendorLink,
     logout,
     updateUser,
   };

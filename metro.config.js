@@ -1,27 +1,20 @@
 const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require("nativewind/metro");
 
-const config = getDefaultConfig(__dirname);
+module.exports = (() => {
+  const config = getDefaultConfig(__dirname);
+  const { transformer, resolver } = config;
 
-// Add better error handling and performance optimizations for production
-config.resolver.platforms = ["ios", "android", "native", "web"];
-config.resolver.sourceExts = ["js", "json", "ts", "tsx", "jsx"];
+  config.transformer = {
+    ...transformer,
+    babelTransformerPath: require.resolve("react-native-svg-transformer"),
+  };
 
-// Ensure proper handling of native modules
-config.resolver.alias = {
-  ...config.resolver.alias,
-};
+  config.resolver = {
+    ...resolver,
+    assetExts: resolver.assetExts.filter((ext) => ext !== "svg"),
+    sourceExts: [...resolver.sourceExts, "svg"],
+  };
 
-// Add transformer configuration for better error handling
-config.transformer = {
-  ...config.transformer,
-  minifierConfig: {
-    keep_fnames: true,
-    mangle: {
-      keep_fnames: true,
-    },
-  },
-};
-
-// Apply NativeWind configuration
-module.exports = withNativeWind(config, { input: "./global.css" });
+  return withNativeWind(config, { input: "./global.css" });
+})();

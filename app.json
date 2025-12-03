@@ -8,9 +8,9 @@
     "scheme": "thankyoubd",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/images/splash-icon.png",
+      "image": "./assets/images/tylogo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#000000"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
@@ -41,7 +41,8 @@
       "router": {},
       "eas": {
         "projectId": "b34125ee-400e-421a-a9f5-a2398b99252d"
-      }
+      },
+      "googleMapsApiKey": "YOUR_GOOGLE_MAPS_API_KEY_HERE"
     }
   }
 }

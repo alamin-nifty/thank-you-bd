@@ -10,45 +10,46 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-const packageDetails = {
-  basic: {
-    name: "Basic Package",
-    color: "bg-white dark:bg-gray-900",
-    pill: "bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-200",
-    benefits: "5% average discount",
-  },
-  premium: {
-    name: "Premium Package",
-    color: "bg-white dark:bg-gray-900",
-    pill: "bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-200",
-    benefits: "15% average discount",
-  },
-};
+import { getPackageById } from "../constants/Packages";
+import { useAuth } from "../hooks/useAuth";
 
 export default function CardGenerationScreen() {
   const insets = useSafeAreaInsets();
   const { packageId } = useLocalSearchParams<{ packageId: string }>();
   const [isFavorite, setIsFavorite] = useState(false);
   const colorScheme = useColorScheme();
+  const { user, rotateVendorLink } = useAuth();
 
-  const packageInfo =
-    packageDetails[packageId as keyof typeof packageDetails] ||
-    packageDetails.basic;
+  const pkg = getPackageById(packageId || "affordable");
+  const packageInfo = pkg
+    ? {
+        name: pkg.displayName,
+        color: "bg-white dark:bg-gray-900",
+        pill:
+          pkg.badgeColor ||
+          "bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-200",
+        benefits:
+          pkg.access.type === "vip"
+            ? "Access to ALL vendors per category"
+            : "Access to 1 vendor per category",
+      }
+    : {
+        name: "Thank You Access",
+        color: "bg-white dark:bg-gray-900",
+        pill: "bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-200",
+        benefits: "Access to 1 vendor per category",
+      };
 
-  // Generate mock card data
-  const cardData = {
-    cardNumber: "**** **** **** 1234",
-    userName: "Ahmed Rahman",
-    membershipType: packageInfo.name,
-    expirationDate: "12/25",
-    qrCode:
-      "https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=ThankYouBD-1234", // Placeholder QR code image
-  };
+  const userName = user?.name || "Member";
+  const userCode = user?.userCode || "000000";
+  const vendorLink = user?.vendorLink || "https://thankyoubd.app/u/000000";
+
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(
+    vendorLink
+  )}`;
 
   const handleShare = () => {
-    // Implement share functionality
-    console.log("Sharing card...");
+    console.log("Sharing vendor link:", vendorLink);
   };
 
   const handleDownload = () => {
@@ -72,7 +73,16 @@ export default function CardGenerationScreen() {
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center">
-              <Pressable onPress={() => router.back()} className="mr-3 p-2">
+            <Pressable
+              onPress={() => {
+                if (router.canGoBack?.()) {
+                  router.back();
+                } else {
+                  router.replace("/(tabs)");
+                }
+              }}
+              className="mr-3 p-2"
+            >
                 <Ionicons name="chevron-back" size={24} color="#007BFF" />
               </Pressable>
               <Text className="text-xl font-bold text-gray-900 dark:text-white">
@@ -123,10 +133,15 @@ export default function CardGenerationScreen() {
                 Digital Loyalty Card
               </Text>
 
-              {/* Card Number */}
-              <Text className="text-2xl font-mono font-bold tracking-widest text-gray-900 dark:text-white mb-4">
-                {cardData.cardNumber}
-              </Text>
+              {/* User Code (last 6 digits) */}
+              <View className="mb-4">
+                <Text className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  Your 6-digit Code
+                </Text>
+                <Text className="text-2xl font-mono font-bold tracking-widest text-gray-900 dark:text-white">
+                  {userCode}
+                </Text>
+              </View>
 
               {/* Cardholder & Expiry */}
               <View className="flex-row justify-between items-center mb-4">
@@ -135,7 +150,7 @@ export default function CardGenerationScreen() {
                     Cardholder
                   </Text>
                   <Text className="text-base font-semibold text-gray-900 dark:text-white">
-                    {cardData.userName}
+                    {userName}
                   </Text>
                 </View>
                 <View className="items-end">
@@ -143,7 +158,7 @@ export default function CardGenerationScreen() {
                     Expires
                   </Text>
                   <Text className="text-base font-semibold text-gray-900 dark:text-white">
-                    {cardData.expirationDate}
+                    12/25
                   </Text>
                 </View>
               </View>
@@ -154,12 +169,12 @@ export default function CardGenerationScreen() {
                   className={`px-3 py-1 rounded-full ${packageInfo.pill} font-semibold text-xs`}
                 >
                   <Text className="font-semibold text-xs">
-                    {cardData.membershipType}
+                    {packageInfo.name}
                   </Text>
                 </View>
                 <View className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-xl items-center justify-center overflow-hidden">
                   <Image
-                    source={{ uri: cardData.qrCode }}
+                    source={{ uri: qrUrl }}
                     style={{ width: 56, height: 56 }}
                     resizeMode="contain"
                   />
@@ -181,6 +196,19 @@ export default function CardGenerationScreen() {
                 <Ionicons name="share-outline" size={24} color="#667eea" />
                 <Text className="text-gray-900 dark:text-white font-semibold ml-3 flex-1">
                   Share Card
+                </Text>
+                <Ionicons name="chevron-forward" size={20} color="#6B7280" />
+              </Pressable>
+
+              <Pressable
+                className="flex-row items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl"
+                onPress={async () => {
+                  await rotateVendorLink();
+                }}
+              >
+                <Ionicons name="refresh" size={24} color="#667eea" />
+                <Text className="text-gray-900 dark:text-white font-semibold ml-3 flex-1">
+                  Regenerate Link
                 </Text>
                 <Ionicons name="chevron-forward" size={20} color="#6B7280" />
               </Pressable>

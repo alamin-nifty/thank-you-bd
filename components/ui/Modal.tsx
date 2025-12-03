@@ -26,23 +26,23 @@ export function Modal({ visible, onClose, title, children }: ModalProps) {
       accessibilityViewIsModal={true}
     >
       <View className="flex-1 bg-black/40 items-center justify-center">
-        <View className="bg-white dark:bg-secondary-900 rounded-2xl w-11/12 max-w-xl p-6 shadow-lg">
+        <View className="bg-white rounded-2xl w-11/12 max-w-xl p-6 shadow-lg">
           {title && (
-            <Text className="text-xl font-bold mb-4 text-primary-700 dark:text-primary-300">
+            <Text className="text-xl font-bold mb-4 text-primary-700">
               {title}
             </Text>
           )}
           {children}
           <Pressable
             className={clsx(
-              "mt-6 px-4 py-2 rounded-lg bg-primary-600 dark:bg-primary-400 items-center",
+              "mt-6 px-4 py-2 rounded-lg bg-primary-600 items-center",
               Platform.OS === "ios" && "shadow"
             )}
             onPress={onClose}
             accessibilityLabel="Close modal"
             accessibilityRole="button"
           >
-            <Text className="text-white dark:text-black font-bold">Close</Text>
+            <Text className="text-white font-bold">Close</Text>
           </Pressable>
         </View>
       </View>

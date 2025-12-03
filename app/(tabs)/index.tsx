@@ -1,9 +1,15 @@
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useRef } from "react";
-import { Animated, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Animated,
+  Image,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AccessibilityRoles } from "../../constants/Accessibility";
 import {
@@ -16,79 +22,86 @@ const categories = [
   {
     id: 1,
     name: "Grocery",
-    key: "grocery",
-    icon: "basket-outline" as const,
-    color: "#FF6B6B",
+    icon: "cart" as const,
+    color: "#0052CC",
+    range: "7% - 30%",
   },
   {
     id: 2,
-    name: "Electronics",
-    key: "electronics",
-    icon: "phone-portrait-outline" as const,
-    color: "#4ECDC4",
+    name: "Health",
+    icon: "medical" as const,
+    color: "#006644",
+    range: "10% - 40%",
   },
   {
     id: 3,
-    name: "Fashion",
-    key: "fashion",
-    icon: "shirt-outline" as const,
-    color: "#45B7D1",
+    name: "Mobile Phones",
+    icon: "phone-portrait" as const,
+    color: "#4A148C",
+    range: "5% - 20%",
   },
   {
     id: 4,
-    name: "Restaurants",
-    key: "restaurants",
-    icon: "restaurant-outline" as const,
-    color: "#96CEB4",
+    name: "Tourist Hotels",
+    icon: "business" as const,
+    color: "#BF360C",
+    range: "15% - 50%",
   },
   {
     id: 5,
-    name: "Beauty",
-    key: "beauty",
-    icon: "cut-outline" as const,
-    color: "#FFEAA7",
+    name: "Transport",
+    icon: "train" as const,
+    color: "#004D40",
+    range: "10% - 40%",
   },
   {
     id: 6,
-    name: "Home",
-    key: "home",
-    icon: "home-outline" as const,
-    color: "#DDA0DD",
+    name: "Food & Sweets",
+    icon: "restaurant" as const,
+    color: "#E65100",
+    range: "10% - 50%",
   },
   {
     id: 7,
-    name: "Health",
-    key: "health",
-    icon: "medical-outline" as const,
-    color: "#98D8C8",
+    name: "Fashion & Footwear",
+    icon: "shirt" as const,
+    color: "#6A1B9A",
+    range: "7% - 30%",
   },
   {
     id: 8,
-    name: "Sports",
-    key: "sports",
-    icon: "fitness-outline" as const,
-    color: "#F7DC6F",
+    name: "Online Shops",
+    icon: "bag" as const,
+    color: "#00695C",
+    range: "10% - 50%",
   },
   {
     id: 9,
-    name: "Books",
-    key: "books",
-    icon: "library-outline" as const,
-    color: "#BB8FCE",
+    name: "Furniture",
+    icon: "bed" as const,
+    color: "#8D4E2A",
+    range: "7% - 30%",
   },
   {
     id: 10,
-    name: "Automotive",
-    key: "automotive",
-    icon: "car-outline" as const,
-    color: "#85C1E9",
+    name: "Cosmetics",
+    icon: "sparkles" as const,
+    color: "#B71C1C",
+    range: "12% - 40%",
   },
   {
     id: 11,
-    name: "More",
-    key: "more",
-    icon: "ellipsis-horizontal-outline" as const,
-    color: "#AEB6BF",
+    name: "Electronics",
+    icon: "hardware-chip" as const,
+    color: "#006064",
+    range: "10% - 50%",
+  },
+  {
+    id: 12,
+    name: "Automobiles & Motorcycles",
+    icon: "car-sport" as const,
+    color: "#1A237E",
+    range: "10% - 50%",
   },
 ];
 
@@ -103,20 +116,19 @@ const categories = [
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   // const accessibility = useAccessibility();
-  const colorScheme = useColorScheme();
   const { getFlexDirection, styles: rtlStyles } = useRTLAndFontScaling();
 
   // Animation for profile icon
   const profileScale = useRef(new Animated.Value(1)).current;
 
-  // Theme-aware colors
+  // Light mode colors only
   const colors = {
-    background: colorScheme === "dark" ? "#1F2937" : "#F2F2F7",
-    cardBackground: colorScheme === "dark" ? "#374151" : "#FFFFFF",
-    textPrimary: colorScheme === "dark" ? "#F9FAFB" : "#1A1A1A",
-    textSecondary: colorScheme === "dark" ? "#9CA3AF" : "#687076",
-    borderColor: colorScheme === "dark" ? "#4B5563" : "#E5E5E5",
-    iconBackground: colorScheme === "dark" ? "#4B5563" : "#F2F2F7",
+    background: "#F2F2F7",
+    cardBackground: "#FFFFFF",
+    textPrimary: "#1A1A1A",
+    textSecondary: "#687076",
+    borderColor: "#E5E5E5",
+    iconBackground: "#F2F2F7",
     primary: "#007AFF",
     primaryDark: "#0056CC",
   };
@@ -201,15 +213,11 @@ export default function HomeScreen() {
               accessibilityLabel="Thank You BD app logo"
               accessibilityRole={AccessibilityRoles.IMAGE}
             >
-              <Text
-                style={{
-                  color: "#FFFFFF",
-                  fontWeight: "bold",
-                  ...FontScalingStyles.text.lg(),
-                }}
-              >
-                TY
-              </Text>
+              <Image
+                source={require("../../assets/images/tylogo.png")}
+                style={{ width: 40, height: 40 }}
+                resizeMode="contain"
+              />
             </View>
             <View>
               <Text
@@ -303,9 +311,9 @@ export default function HomeScreen() {
             borderRadius: 12,
             paddingHorizontal: 16,
             marginBottom: 24,
-            shadowColor: colorScheme === "dark" ? "#000" : "#000",
+            shadowColor: "#000",
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: colorScheme === "dark" ? 0.3 : 0.1,
+            shadowOpacity: 0.1,
             shadowRadius: 8,
             elevation: 4,
             ...rtlStyles.layout.auto,
@@ -334,9 +342,7 @@ export default function HomeScreen() {
                 },
               ]}
               placeholder="Search"
-              placeholderTextColor={
-                colorScheme === "dark" ? "#6B7280" : "#8E8E93"
-              }
+              placeholderTextColor="#8E8E93"
               accessible={true}
               accessibilityLabel="Search input"
               accessibilityHint="Type to search for categories or vendors"
@@ -344,105 +350,146 @@ export default function HomeScreen() {
             />
           </View>
         </View> */}
-        {/* Popular Categories - now visible */}
+        {/* Categories Grid - Compact Minimal Design */}
         <View style={{ marginBottom: 24 }}>
+          <Text
+            style={{
+              fontWeight: "bold",
+              color: colors.textPrimary,
+              marginBottom: 16,
+              ...FontScalingStyles.text.xl(),
+              ...rtlStyles.text.auto,
+            }}
+          >
+            Categories
+          </Text>
+
           <View
             style={{
               flexDirection: getFlexDirection("row"),
+              flexWrap: "wrap",
               justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 16,
             }}
           >
-            <Text
-              style={{
-                fontWeight: "bold",
-                color: colors.textPrimary,
-                ...FontScalingStyles.text.xl(),
-                ...rtlStyles.text.auto,
-              }}
-            >
-              Popular Categories
-            </Text>
-            <Pressable
-              style={TouchTargetConfigs.button.small}
-              accessible={true}
-              accessibilityLabel="View all categories"
-              accessibilityRole={AccessibilityRoles.BUTTON}
-            >
-              <Text
-                style={{
-                  color: colors.primary,
-                  fontWeight: "600",
-                  ...FontScalingStyles.text.sm(),
-                  ...rtlStyles.text.auto,
-                }}
-              >
-                View All
-              </Text>
-            </Pressable>
-          </View>
+            {categories.map((category) => {
+              // Optional: Add promo badges for some categories (you can customize this)
+              const hasPromo =
+                category.id === 2 ||
+                category.id === 3 ||
+                category.id === 6 ||
+                category.id === 7;
+              const promoText =
+                category.id === 2
+                  ? "6%"
+                  : category.id === 3
+                    ? "5%"
+                    : category.id === 6
+                      ? "Promo"
+                      : category.id === 7
+                        ? "6%"
+                        : null;
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              padding: 8,
+              return (
+                <Pressable
+                  key={category.id}
+                  style={{
+                    width: "22.5%",
+                    backgroundColor: "#E5E5E5",
+                    borderRadius: 10,
+                    paddingVertical: 10,
+                    paddingHorizontal: 4,
+                    marginBottom: 12,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minHeight: 85,
+                    position: "relative",
+                  }}
+                  onPress={() => handleCategoryPress(category.name)}
+                  accessible={true}
+                  accessibilityLabel={`${category.name} category card`}
+                  accessibilityHint={`Open ${category.name}`}
+                  accessibilityRole={AccessibilityRoles.BUTTON}
+                >
+                  {/* Promo Badge */}
+                  {hasPromo && promoText && (
+                    <View
+                      style={{
+                        position: "absolute",
+                        top: 4,
+                        right: 4,
+                        backgroundColor: "#28A745",
+                        borderRadius: 6,
+                        paddingHorizontal: 4,
+                        paddingVertical: 2,
+                        zIndex: 1,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: "#FFFFFF",
+                          fontWeight: "700",
+                          fontSize: 10,
+                        }}
+                      >
+                        {promoText}
+                      </Text>
+                    </View>
+                  )}
+
+                  {/* Icon */}
+                  <View
+                    style={{
+                      marginBottom: 6,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Ionicons
+                      name={category.icon}
+                      size={26}
+                      color={category.color}
+                    />
+                  </View>
+
+                  {/* Category Name */}
+                  <Text
+                    style={{
+                      color: colors.textPrimary,
+                      fontWeight: "500",
+                      fontSize: 10,
+                      ...rtlStyles.text.center,
+                    }}
+                    numberOfLines={2}
+                  >
+                    {category.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Overall discount banner */}
+        <View
+          style={{
+            backgroundColor: "#006ee6",
+            borderRadius: 14,
+            padding: 20,
+            alignItems: "center",
+            marginBottom: 28,
+            borderWidth: 1,
+            borderColor: colors.borderColor,
+          }}
+        >
+          <Text
+            style={{
+              color: colors.primary,
+              fontWeight: "800",
+              ...FontScalingStyles.text.xl(),
             }}
           >
-            {categories.map((category, idx) => (
-              <Pressable
-                key={category.name}
-                style={{
-                  backgroundColor: colors.cardBackground,
-                  borderRadius: 12,
-                  paddingVertical: 20,
-                  paddingHorizontal: 16,
-                  marginRight: idx === categories.length - 1 ? 0 : 16,
-                  alignItems: "center",
-                  minWidth: 100,
-                  shadowColor: colorScheme === "dark" ? "#000" : "#000",
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: colorScheme === "dark" ? 0.3 : 0.1,
-                  shadowRadius: 8,
-                  elevation: 4,
-                }}
-                onPress={() => handleCategoryPress(category.name)}
-                accessible={true}
-                accessibilityLabel={`${category.name} category card`}
-                accessibilityHint={`Double tap to view ${category.name} offers`}
-                accessibilityRole={AccessibilityRoles.BUTTON}
-              >
-                <View
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 24,
-                    backgroundColor: category.color + "20",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    marginBottom: 12,
-                  }}
-                >
-                  <Ionicons
-                    name={category.icon}
-                    size={24}
-                    color={category.color}
-                  />
-                </View>
-                <Text
-                  style={{
-                    color: colors.textPrimary,
-                    fontWeight: "600",
-                    ...FontScalingStyles.text.sm(),
-                    ...rtlStyles.text.auto,
-                  }}
-                >
-                  {category.name}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+            5% - 50%
+          </Text>
         </View>
         {/* Featured Vendors */}
         {/* <View style={{ marginBottom: 24 }}>
@@ -498,9 +545,9 @@ export default function HomeScreen() {
                   marginBottom: 12,
                   flexDirection: getFlexDirection("row"),
                   alignItems: "center",
-                  shadowColor: colorScheme === "dark" ? "#000" : "#000",
+                  shadowColor: "#000",
                   shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: colorScheme === "dark" ? 0.3 : 0.1,
+                  shadowOpacity: 0.1,
                   shadowRadius: 8,
                   elevation: 4,
                 }}

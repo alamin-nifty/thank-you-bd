@@ -3,11 +3,7 @@ import { Tabs } from "expo-router";
 import React from "react";
 import { Platform } from "react-native";
 
-import { useColorScheme } from "@/hooks/useColorScheme";
-
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       initialRouteName="offers"
@@ -16,8 +12,8 @@ export default function TabLayout() {
         tabBarInactiveTintColor: "#9CA3AF",
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: colorScheme === "dark" ? "#1F2937" : "#FFFFFF",
-          borderTopColor: colorScheme === "dark" ? "#374151" : "#E5E7EB",
+          backgroundColor: "#FFFFFF",
+          borderTopColor: "#E5E7EB",
           borderTopWidth: 1,
           height: Platform.OS === "ios" ? 88 : 60,
           paddingBottom: Platform.OS === "ios" ? 20 : 8,
@@ -32,10 +28,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="offers"
         options={{
-          title: "Offers",
+          title: "Categories",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? "pricetags" : "pricetags-outline"}
+              name={focused ? "grid" : "grid-outline"}
               size={24}
               color={color}
             />

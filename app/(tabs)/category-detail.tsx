@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  Modal,
+  Image,
   Pressable,
   ScrollView,
   Text,
@@ -10,9 +10,29 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CategoryIcon } from "../../components/icons/CategoryIcon";
+import { brandLogos, offers } from "../../constants/Offers";
 
-// Bangladeshi brands data
-const bangladeshiBrands = {
+// Map homepage category names to offer category names
+const categoryMapping: Record<string, string> = {
+  Grocery: "Grocery",
+  "Health/Medicine": "Health/Medicine",
+  Health: "Health/Medicine",
+  "Mobile Phones": "Mobile Phones", // Fixed: Mobile Phones now has its own offers
+  "Tourist Hotels": "Tourist Hotels",
+  Transport: "Transport",
+  "Food & Sweets": "Food & Sweets",
+  "Fashion & Footwear": "Fashion", // Maps to "Fashion" in offers
+  "Online Shops": "Online Shops",
+  Furniture: "Furniture",
+  Cosmetics: "Cosmetics",
+  Electronics: "Electronics",
+  "Automobiles & Motorcycles": "Automobiles & Motorcycles",
+};
+
+// Bangladeshi brands data (DEPRECATED - not used anymore, kept for reference)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const _bangladeshiBrands = {
   Grocery: [
     {
       id: 1,
@@ -499,305 +519,323 @@ const bangladeshiBrands = {
       location: "Saint Martin",
     },
   ],
-};
-
-type Vendor = {
-  id: number;
-  name: string;
-  logo: string;
-  discount: string;
-  distance: string;
-  rating: number;
-  category: string;
-  location?: string;
+  "Fashion & Footwear": [
+    {
+      id: 60,
+      name: "Aarong",
+      logo: "👗",
+      discount: "25% off",
+      distance: "1.8 km",
+      rating: 4.6,
+      category: "Fashion & Footwear",
+    },
+    {
+      id: 61,
+      name: "La Reve",
+      logo: "👗",
+      discount: "18% off",
+      distance: "1.4 km",
+      rating: 4.3,
+      category: "Fashion & Footwear",
+    },
+    {
+      id: 62,
+      name: "Sailor",
+      logo: "👔",
+      discount: "22% off",
+      distance: "1.2 km",
+      rating: 4.4,
+      category: "Fashion & Footwear",
+    },
+  ],
+  "Food & Sweets": [
+    {
+      id: 70,
+      name: "Kaci Bhai",
+      logo: "🍛",
+      discount: "12% off",
+      distance: "0.9 km",
+      rating: 4.2,
+      category: "Food & Sweets",
+    },
+    {
+      id: 71,
+      name: "CP Five Star",
+      logo: "🍗",
+      discount: "10% off",
+      distance: "1.1 km",
+      rating: 4.1,
+      category: "Food & Sweets",
+    },
+    {
+      id: 72,
+      name: "Mr. Baker",
+      logo: "🍰",
+      discount: "15% off",
+      distance: "0.7 km",
+      rating: 4.3,
+      category: "Food & Sweets",
+    },
+  ],
+  Transport: [
+    {
+      id: 80,
+      name: "Shohoz Bus",
+      logo: "🚌",
+      discount: "10% off",
+      distance: "—",
+      rating: 4.0,
+      category: "Transport",
+    },
+    {
+      id: 81,
+      name: "Green Line",
+      logo: "🚍",
+      discount: "12% off",
+      distance: "—",
+      rating: 4.2,
+      category: "Transport",
+    },
+    {
+      id: 82,
+      name: "Pathao Ride",
+      logo: "🛵",
+      discount: "8% off",
+      distance: "—",
+      rating: 4.1,
+      category: "Transport",
+    },
+  ],
+  "Online Shops": [
+    {
+      id: 90,
+      name: "Daraz",
+      logo: "🛒",
+      discount: "10% off",
+      distance: "Online",
+      rating: 4.3,
+      category: "Online Shops",
+    },
+    {
+      id: 91,
+      name: "Pickaboo",
+      logo: "📦",
+      discount: "12% off",
+      distance: "Online",
+      rating: 4.2,
+      category: "Online Shops",
+    },
+    {
+      id: 92,
+      name: "AjkerDeal",
+      logo: "🛍️",
+      discount: "15% off",
+      distance: "Online",
+      rating: 4.0,
+      category: "Online Shops",
+    },
+  ],
+  Furniture: [
+    {
+      id: 100,
+      name: "IKEA BD Partner",
+      logo: "🛋️",
+      discount: "12% off",
+      distance: "2.0 km",
+      rating: 4.2,
+      category: "Furniture",
+    },
+    {
+      id: 101,
+      name: "Otobi",
+      logo: "🛋️",
+      discount: "15% off",
+      distance: "2.3 km",
+      rating: 4.4,
+      category: "Furniture",
+    },
+    {
+      id: 102,
+      name: "Hatil",
+      logo: "🛏️",
+      discount: "18% off",
+      distance: "2.6 km",
+      rating: 4.5,
+      category: "Furniture",
+    },
+  ],
+  Cosmetics: [
+    {
+      id: 110,
+      name: "Shajgoj",
+      logo: "💄",
+      discount: "12% off",
+      distance: "1.3 km",
+      rating: 4.2,
+      category: "Cosmetics",
+    },
+    {
+      id: 111,
+      name: "Asteria",
+      logo: "🧴",
+      discount: "14% off",
+      distance: "1.7 km",
+      rating: 4.1,
+      category: "Cosmetics",
+    },
+    {
+      id: 112,
+      name: "Arong Beauty",
+      logo: "💅",
+      discount: "10% off",
+      distance: "1.0 km",
+      rating: 4.0,
+      category: "Cosmetics",
+    },
+  ],
+  Electronics: [
+    {
+      id: 120,
+      name: "Walton",
+      logo: "🔌",
+      discount: "10% off",
+      distance: "1.9 km",
+      rating: 4.2,
+      category: "Electronics",
+    },
+    {
+      id: 121,
+      name: "Best Electronics",
+      logo: "💡",
+      discount: "15% off",
+      distance: "1.6 km",
+      rating: 4.3,
+      category: "Electronics",
+    },
+    {
+      id: 122,
+      name: "Singer",
+      logo: "📺",
+      discount: "12% off",
+      distance: "1.4 km",
+      rating: 4.1,
+      category: "Electronics",
+    },
+  ],
+  "Automobiles & Motorcycles": [
+    {
+      id: 130,
+      name: "Ifad Autos",
+      logo: "🚗",
+      discount: "10% off",
+      distance: "—",
+      rating: 4.1,
+      category: "Automobiles & Motorcycles",
+    },
+    {
+      id: 131,
+      name: "Honda BD",
+      logo: "🏍️",
+      discount: "12% off",
+      distance: "—",
+      rating: 4.4,
+      category: "Automobiles & Motorcycles",
+    },
+    {
+      id: 132,
+      name: "Yamaha BD",
+      logo: "🏍️",
+      discount: "15% off",
+      distance: "—",
+      rating: 4.5,
+      category: "Automobiles & Motorcycles",
+    },
+  ],
 };
 
 export default function CategoryDetailScreen() {
   const insets = useSafeAreaInsets();
   const { category } = useLocalSearchParams<{ category: string }>();
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
-  const [sortBy, setSortBy] = useState<
-    "name" | "discount" | "distance" | "rating"
-  >("name");
-  const [minRating, setMinRating] = useState(0);
-  const [maxDiscount, setMaxDiscount] = useState(100);
-  const [showAddVendorModal, setShowAddVendorModal] = useState(false);
-  const [vendorsData, setVendorsData] =
-    useState<typeof bangladeshiBrands>(bangladeshiBrands);
+  const [failedLogos, setFailedLogos] = useState<Set<string>>(new Set());
 
-  // Form state for adding vendor
-  const [newVendor, setNewVendor] = useState({
-    name: "",
-    logo: "🏪",
-    discount: "",
-    distance: "",
-    rating: "",
-    location: "",
-  });
+  // Map category name to offer category name
+  const offerCategory = categoryMapping[category || ""] || category || "";
 
-  const vendors = vendorsData[category as keyof typeof vendorsData] || [];
-
-  // Get next available ID
-  const getNextId = () => {
-    const allIds = Object.values(vendorsData)
-      .flat()
-      .map((v) => v.id);
-    return allIds.length > 0 ? Math.max(...allIds) + 1 : 1;
-  };
-
-  // Handler to add new vendor
-  const handleAddVendor = () => {
-    if (
-      !newVendor.name ||
-      !newVendor.discount ||
-      !newVendor.distance ||
-      !newVendor.rating
-    ) {
-      return;
-    }
-
-    const categoryKey = category as keyof typeof vendorsData;
-    if (!vendorsData[categoryKey]) {
-      vendorsData[categoryKey] = [];
-    }
-
-    const vendor: Vendor = {
-      id: getNextId(),
-      name: newVendor.name,
-      logo: newVendor.logo,
-      discount: `${newVendor.discount}% off`,
-      distance: `${newVendor.distance} km`,
-      rating: parseFloat(newVendor.rating),
-      category: category || "",
-      ...(newVendor.location && { location: newVendor.location }),
-    };
-
-    setVendorsData({
-      ...vendorsData,
-      [categoryKey]: [...vendorsData[categoryKey], vendor],
+  // Offers filtered by selected category
+  const filteredOffers = useMemo(() => {
+    const list = offers.filter((o) => {
+      const offerCat = (o.category || "").toLowerCase();
+      const searchCat = offerCategory.toLowerCase();
+      return (
+        offerCat === searchCat ||
+        offerCat.includes(searchCat) ||
+        searchCat.includes(offerCat)
+      );
     });
+    const q = searchQuery.trim().toLowerCase();
+    return q.length === 0
+      ? list
+      : list.filter(
+          (o) =>
+            o.title.toLowerCase().includes(q) ||
+            o.vendor.toLowerCase().includes(q)
+        );
+  }, [offerCategory, searchQuery]);
 
-    // Reset form
-    setNewVendor({
-      name: "",
-      logo: "🏪",
-      discount: "",
-      distance: "",
-      rating: "",
-      location: "",
-    });
+  // Extract unique vendors with their best discount percentage
+  const vendorsWithDiscounts = useMemo(() => {
+    const vendorMap = new Map<
+      string,
+      { vendor: string; discount: string; icon: string; offerId: string }
+    >();
 
-    setShowAddVendorModal(false);
-  };
-
-  // Filter and sort vendors
-  const filteredVendors = vendors
-    .filter((vendor) => {
-      const matchesSearch = vendor.name
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
-      const matchesRating = vendor.rating >= minRating;
-      const discountValue = parseInt(vendor.discount.replace("% off", ""));
-      const matchesDiscount = discountValue <= maxDiscount;
-      return matchesSearch && matchesRating && matchesDiscount;
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case "name":
-          return a.name.localeCompare(b.name);
-        case "discount":
-          const discountA = parseInt(a.discount.replace("% off", ""));
-          const discountB = parseInt(b.discount.replace("% off", ""));
-          return discountB - discountA; // Higher discount first
-        case "distance":
-          const distanceA = parseFloat(a.distance.replace(" km", ""));
-          const distanceB = parseFloat(b.distance.replace(" km", ""));
-          return distanceA - distanceB; // Closer first
-        case "rating":
-          return b.rating - a.rating; // Higher rating first
-        default:
-          return 0;
+    filteredOffers.forEach((offer) => {
+      const existing = vendorMap.get(offer.vendor);
+      if (!existing) {
+        vendorMap.set(offer.vendor, {
+          vendor: offer.vendor,
+          discount: offer.discount,
+          icon: offer.icon,
+          offerId: offer.offerId,
+        });
+      } else {
+        // Keep the highest discount
+        const existingDiscount = parseInt(existing.discount.replace("%", ""));
+        const newDiscount = parseInt(offer.discount.replace("%", ""));
+        if (newDiscount > existingDiscount) {
+          vendorMap.set(offer.vendor, {
+            vendor: offer.vendor,
+            discount: offer.discount,
+            icon: offer.icon,
+            offerId: offer.offerId,
+          });
+        }
       }
     });
 
-  //   const FilterModal = () => (
-  //     <Modal
-  //       visible={showFilterModal}
-  //       animationType="slide"
-  //       transparent={true}
-  //       onRequestClose={() => setShowFilterModal(false)}
-  //     >
-  //       <View className="flex-1 bg-black bg-opacity-50 justify-end">
-  //         <View className="bg-white dark:bg-gray-800 rounded-t-3xl p-6 max-h-[80%]">
-  //           <View className="flex-row items-center justify-between mb-6">
-  //             <Text className="text-xl font-bold text-gray-900 dark:text-white">
-  //               Filter & Sort
-  //             </Text>
-  //             <Pressable onPress={() => setShowFilterModal(false)}>
-  //               <Ionicons name="close" size={24} color="#6B7280" />
-  //             </Pressable>
-  //           </View>
-
-  //           <ScrollView showsVerticalScrollIndicator={false}>
-  //             {/* Sort Options */}
-  //             <View className="mb-6">
-  //               <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-  //                 Sort By
-  //               </Text>
-  //               <View className="space-y-2">
-  //                 {[
-  //                   { key: "name", label: "Name (A-Z)" },
-  //                   { key: "discount", label: "Highest Discount" },
-  //                   { key: "distance", label: "Nearest First" },
-  //                   { key: "rating", label: "Highest Rating" },
-  //                 ].map((option) => (
-  //                   <Pressable
-  //                     key={option.key}
-  //                     className={`flex-row items-center p-3 rounded-xl ${
-  //                       sortBy === option.key
-  //                         ? "bg-primary-100 dark:bg-primary-900"
-  //                         : "bg-gray-100 dark:bg-gray-700"
-  //                     }`}
-  //                     onPress={() => setSortBy(option.key as any)}
-  //                   >
-  //                     <Ionicons
-  //                       name={
-  //                         sortBy === option.key
-  //                           ? "checkmark-circle"
-  //                           : "ellipse-outline"
-  //                       }
-  //                       size={20}
-  //                       color={sortBy === option.key ? "#667eea" : "#6B7280"}
-  //                     />
-  //                     <Text
-  //                       className={`ml-3 text-base ${
-  //                         sortBy === option.key
-  //                           ? "text-primary-600 dark:text-primary-400 font-semibold"
-  //                           : "text-gray-700 dark:text-gray-300"
-  //                       }`}
-  //                     >
-  //                       {option.label}
-  //                     </Text>
-  //                   </Pressable>
-  //                 ))}
-  //               </View>
-  //             </View>
-
-  //             {/* Rating Filter */}
-  //             <View className="mb-6">
-  //               <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-  //                 Minimum Rating
-  //               </Text>
-  //               <View className="flex-row items-center space-x-2">
-  //                 {[0, 3, 3.5, 4, 4.5].map((rating) => (
-  //                   <Pressable
-  //                     key={rating}
-  //                     className={`px-4 py-2 rounded-full ${
-  //                       minRating === rating
-  //                         ? "bg-primary-100 dark:bg-primary-900"
-  //                         : "bg-gray-100 dark:bg-gray-700"
-  //                     }`}
-  //                     onPress={() => setMinRating(rating)}
-  //                   >
-  //                     <Text
-  //                       className={`text-sm ${
-  //                         minRating === rating
-  //                           ? "text-primary-600 dark:text-primary-400 font-semibold"
-  //                           : "text-gray-700 dark:text-gray-300"
-  //                       }`}
-  //                     >
-  //                       {rating === 0 ? "Any" : `${rating}+`}
-  //                     </Text>
-  //                   </Pressable>
-  //                 ))}
-  //               </View>
-  //             </View>
-
-  //             {/* Discount Filter */}
-  //             <View className="mb-6">
-  //               <Text className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-  //                 Maximum Discount
-  //               </Text>
-  //               <View className="flex-row items-center space-x-2">
-  //                 {[100, 25, 20, 15, 10].map((discount) => (
-  //                   <Pressable
-  //                     key={discount}
-  //                     className={`px-4 py-2 rounded-full ${
-  //                       maxDiscount === discount
-  //                         ? "bg-primary-100 dark:bg-primary-900"
-  //                         : "bg-gray-100 dark:bg-gray-700"
-  //                     }`}
-  //                     onPress={() => setMaxDiscount(discount)}
-  //                   >
-  //                     <Text
-  //                       className={`text-sm ${
-  //                         maxDiscount === discount
-  //                           ? "text-primary-600 dark:text-primary-400 font-semibold"
-  //                           : "text-gray-700 dark:text-gray-300"
-  //                       }`}
-  //                     >
-  //                       {discount === 100 ? "Any" : `${discount}%+`}
-  //                     </Text>
-  //                   </Pressable>
-  //                 ))}
-  //               </View>
-  //             </View>
-
-  //             {/* Results Count */}
-  //             <View className="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4">
-  //               <Text className="text-center text-gray-600 dark:text-gray-400">
-  //                 {filteredVendors.length} of {vendors.length} vendors match your
-  //                 filters
-  //               </Text>
-  //             </View>
-
-  //             {/* Action Buttons */}
-  //             <View className="flex-row space-x-3">
-  //               <Pressable
-  //                 className="flex-1 bg-gray-200 dark:bg-gray-600 rounded-xl py-3"
-  //                 onPress={() => {
-  //                   setSortBy("name");
-  //                   setMinRating(0);
-  //                   setMaxDiscount(100);
-  //                   setSearchQuery("");
-  //                 }}
-  //               >
-  //                 <Text className="text-center text-gray-700 dark:text-gray-300 font-semibold">
-  //                   Reset
-  //                 </Text>
-  //               </Pressable>
-  //               <Pressable
-  //                 className="flex-1 bg-primary-600 dark:bg-primary-500 rounded-xl py-3"
-  //                 onPress={() => setShowFilterModal(false)}
-  //               >
-  //                 <Text className="text-center text-white font-semibold">
-  //                   Apply
-  //                 </Text>
-  //               </Pressable>
-  //             </View>
-  //           </ScrollView>
-  //         </View>
-  //       </View>
-  //     </Modal>
-  //   );
+    return Array.from(vendorMap.values());
+  }, [filteredOffers]);
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+    <View className="flex-1 bg-gray-50">
       {/* Header */}
       <View
-        className="bg-white dark:bg-gray-800 px-4 pb-4 border-b border-gray-200 dark:border-gray-700"
+        className="bg-white px-4 pb-4 border-b border-gray-200"
         style={{ paddingTop: insets.top + 12 }}
       >
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center">
-            <Pressable onPress={() => router.back()} className="mr-3 p-2">
+            <Pressable
+              onPress={() => {
+                router.replace("/(tabs)/offers");
+              }}
+              className="mr-3 p-2"
+            >
               <Ionicons name="arrow-back" size={24} color="#6B7280" />
             </Pressable>
-            <Text className="text-xl font-bold text-gray-900 dark:text-white">
-              {category}
-            </Text>
+            <Text className="text-xl font-bold text-gray-900">{category}</Text>
           </View>
 
           <View className="flex-row items-center space-x-3">
@@ -820,11 +858,11 @@ export default function CategoryDetailScreen() {
         {/* Search Bar */}
         {showSearch && (
           <View className="mt-4">
-            <View className="flex-row items-center bg-gray-100 dark:bg-gray-700 rounded-xl px-4 py-3">
+            <View className="flex-row items-center bg-gray-100 rounded-xl px-4 py-3">
               <Ionicons name="search" size={20} color="#6B7280" />
               <TextInput
-                className="flex-1 ml-3 text-gray-900 dark:text-white text-base"
-                placeholder="Search vendors..."
+                className="flex-1 ml-3 text-gray-900 text-base"
+                placeholder="Search offers..."
                 placeholderTextColor="#6B7280"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -842,434 +880,260 @@ export default function CategoryDetailScreen() {
 
       {/* Content */}
       <ScrollView
-        className="flex-1 px-4 pt-4"
+        className="flex-1"
         contentContainerStyle={{
           paddingBottom: 100,
-          paddingTop: 8,
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Category Info */}
-        <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-lg font-bold text-gray-900 dark:text-white">
-              {filteredVendors.length} Vendors Available
+        {/* Category Header Section - Inspired by image */}
+        <View
+          style={{
+            backgroundColor: "#E3F2FD",
+            paddingHorizontal: 20,
+            paddingTop: 20,
+            paddingBottom: 16,
+            marginBottom: 18,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 24,
+                fontWeight: "bold",
+                color: "#004e00",
+              }}
+            >
+              {category.toUpperCase()}
             </Text>
-            <View className="flex-row items-center space-x-2">
-              <Pressable
-                className={`rounded-lg p-2 ${viewMode === "grid" ? "bg-primary-100 dark:bg-primary-900" : "bg-gray-100 dark:bg-gray-700"}`}
-                onPress={() => setViewMode("grid")}
-              >
-                <Ionicons
-                  name="grid-outline"
-                  size={20}
-                  color={viewMode === "grid" ? "#667eea" : "#6B7280"}
-                />
-              </Pressable>
-              <Pressable
-                className={`rounded-lg p-2 ${viewMode === "list" ? "bg-primary-100 dark:bg-primary-900" : "bg-gray-100 dark:bg-gray-700"}`}
-                onPress={() => setViewMode("list")}
-              >
-                <Ionicons
-                  name="list-outline"
-                  size={20}
-                  color={viewMode === "list" ? "#667eea" : "#6B7280"}
-                />
-              </Pressable>
+            <View style={{ width: 60, height: 60 }}>
+              <CategoryIcon name={category || ""} size={60} />
             </View>
           </View>
-
-          <Text className="text-gray-600 dark:text-gray-400 text-sm">
-            Discover amazing deals from top {category} vendors in your area
-          </Text>
-
-          {/* Active Filters Display */}
-          {(searchQuery || minRating > 0 || maxDiscount < 100) && (
-            <View className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-              <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                Active Filters:
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {searchQuery && (
-                  <View className="bg-primary-100 dark:bg-primary-900 rounded-full px-3 py-1">
-                    <Text className="text-primary-700 dark:text-primary-300 text-xs">
-                      Search: &ldquo;{searchQuery}&rdquo;
-                    </Text>
-                  </View>
-                )}
-                {minRating > 0 && (
-                  <View className="bg-primary-100 dark:bg-primary-900 rounded-full px-3 py-1">
-                    <Text className="text-primary-700 dark:text-primary-300 text-xs">
-                      Rating: {minRating}+
-                    </Text>
-                  </View>
-                )}
-                {maxDiscount < 100 && (
-                  <View className="bg-primary-100 dark:bg-primary-900 rounded-full px-3 py-1">
-                    <Text className="text-primary-700 dark:text-primary-300 text-xs">
-                      Discount: {maxDiscount}%+
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </View>
-          )}
         </View>
 
-        {/* Vendors Grid/List */}
-        {filteredVendors.length > 0 ? (
-          viewMode === "grid" ? (
-            <View className="flex-row flex-wrap justify-between">
-              {filteredVendors.map((vendor) => (
-                <Pressable
-                  key={vendor.id}
-                  className="w-[48%] bg-white dark:bg-gray-800 rounded-2xl p-4 mb-4 shadow-sm"
-                  onPress={() =>
+        {/* Vendor Grid - 3 columns with percentage badges */}
+        {vendorsWithDiscounts.length === 0 ? (
+          <View className="bg-white rounded-2xl p-8 mb-6 shadow-sm items-center mx-4">
+            <Ionicons name="search-outline" size={48} color="#9CA3AF" />
+            <Text className="text-lg font-semibold text-gray-700 mt-4">
+              No vendors in this category yet
+            </Text>
+            <Text className="text-gray-500 text-center mt-1">
+              Try another category or clear your search
+            </Text>
+          </View>
+        ) : (
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              paddingHorizontal: 16,
+              paddingTop: 8,
+            }}
+          >
+            {vendorsWithDiscounts.map((vendor, index) => (
+              <Pressable
+                key={`${vendor.vendor}-${index}`}
+                style={{
+                  width: "31%",
+                  marginBottom: 24,
+                  alignItems: "center",
+                  position: "relative",
+                }}
+                onPress={() => {
+                  // Find the first offer for this vendor to navigate
+                  const firstOffer = filteredOffers.find(
+                    (o) => o.vendor === vendor.vendor
+                  );
+                  if (firstOffer) {
                     router.push({
-                      pathname: "/vendor-detail",
-                      params: { vendorId: vendor.id.toString() },
-                    })
+                      pathname: "/offer-detail",
+                      params: { offerId: firstOffer.offerId },
+                    });
                   }
+                }}
+              >
+                {/* Elevated Offer Banner Card */}
+                <View
+                  style={{
+                    width: "100%",
+                    height: 140, // Fixed height for all cards
+                    backgroundColor: "#FFFFFF",
+                    borderRadius: 16,
+                    paddingVertical: 12,
+                    paddingHorizontal: 8,
+                    alignItems: "center",
+                    justifyContent: "flex-start",
+                    // Elevated shadow for iOS
+                    shadowColor: "#000",
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowOpacity: 0.15,
+                    shadowRadius: 8,
+                    // Elevated shadow for Android
+                    elevation: 6,
+                    borderWidth: 1,
+                    borderColor: "#F0F0F0",
+                  }}
                 >
-                  {/* Vendor Logo */}
-                  <View className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-xl items-center justify-center mb-3 mx-auto">
-                    <Text className="text-2xl">{vendor.logo}</Text>
-                  </View>
-
-                  {/* Vendor Info */}
-                  <View className="items-center">
-                    <Text className="text-gray-900 dark:text-white font-semibold text-sm text-center mb-1">
-                      {vendor.name}
-                    </Text>
-
-                    {(vendor as any).location && (
-                      <Text className="text-gray-500 dark:text-gray-400 text-xs text-center mb-2">
-                        {(vendor as any).location}
-                      </Text>
-                    )}
-
-                    {/* Rating */}
-                    <View className="flex-row items-center mb-2">
-                      <Ionicons name="star" size={12} color="#FBBF24" />
-                      <Text className="text-xs text-gray-600 dark:text-gray-400 ml-1">
-                        {vendor.rating}
-                      </Text>
-                    </View>
-
-                    {/* Discount */}
-                    <View className="bg-green-100 dark:bg-green-900 rounded-full px-3 py-1 mb-2">
-                      <Text className="text-green-700 dark:text-green-300 text-xs font-bold">
+                  {/* Percentage Badge with Arrow */}
+                  <View
+                    style={{
+                      position: "absolute",
+                      top: -14,
+                      zIndex: 10,
+                      alignItems: "center",
+                    }}
+                  >
+                    <View
+                      style={{
+                        backgroundColor: "#006ee6",
+                        paddingHorizontal: 10,
+                        paddingVertical: 5,
+                        borderRadius: 10,
+                        marginBottom: 2,
+                        // Shadow for badge
+                        shadowColor: "#006ee6",
+                        shadowOffset: { width: 0, height: 2 },
+                        shadowOpacity: 0.3,
+                        shadowRadius: 4,
+                        elevation: 4,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: "#FFFFFF",
+                          fontSize: 13,
+                          fontWeight: "bold",
+                        }}
+                      >
                         {vendor.discount}
                       </Text>
                     </View>
-
-                    {/* Distance */}
-                    <Text className="text-gray-500 dark:text-gray-400 text-xs">
-                      {vendor.distance}
-                    </Text>
-                  </View>
-                </Pressable>
-              ))}
-            </View>
-          ) : (
-            <View className="space-y-4">
-              {filteredVendors.map((vendor) => (
-                <Pressable
-                  key={vendor.id}
-                  className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/vendor-detail",
-                      params: { vendorId: vendor.id.toString() },
-                    })
-                  }
-                >
-                  <View className="flex-row items-center">
-                    {/* Vendor Logo */}
-                    <View className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-xl items-center justify-center mr-4">
-                      <Text className="text-2xl">{vendor.logo}</Text>
-                    </View>
-
-                    {/* Vendor Info */}
-                    <View className="flex-1">
-                      <View className="flex-row items-center justify-between mb-2">
-                        <Text className="text-gray-900 dark:text-white font-semibold text-base">
-                          {vendor.name}
-                        </Text>
-                        <View className="bg-green-100 dark:bg-green-900 rounded-full px-3 py-1">
-                          <Text className="text-green-700 dark:text-green-300 text-xs font-bold">
-                            {vendor.discount}
-                          </Text>
-                        </View>
-                      </View>
-
-                      {(vendor as any).location && (
-                        <Text className="text-gray-500 dark:text-gray-400 text-sm mb-2">
-                          {(vendor as any).location}
-                        </Text>
-                      )}
-
-                      <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center">
-                          <Ionicons name="star" size={14} color="#FBBF24" />
-                          <Text className="text-sm text-gray-600 dark:text-gray-400 ml-1">
-                            {vendor.rating}
-                          </Text>
-                        </View>
-                        <Text className="text-gray-500 dark:text-gray-400 text-sm">
-                          {vendor.distance}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <Ionicons
-                      name="chevron-forward"
-                      size={20}
-                      color="#6B7280"
+                    {/* Downward Arrow */}
+                    <View
+                      style={{
+                        width: 0,
+                        height: 0,
+                        borderLeftWidth: 7,
+                        borderRightWidth: 7,
+                        borderTopWidth: 7,
+                        borderLeftColor: "transparent",
+                        borderRightColor: "transparent",
+                        borderTopColor: "#006ee6",
+                      }}
                     />
                   </View>
-                </Pressable>
-              ))}
-            </View>
-          )
-        ) : vendors.length === 0 ? (
-          <View className="bg-white dark:bg-gray-800 rounded-2xl p-8 mb-6 shadow-sm">
-            <View className="items-center">
-              <Ionicons name="storefront-outline" size={48} color="#9CA3AF" />
-              <Text className="text-lg font-semibold text-gray-700 dark:text-gray-300 mt-4 mb-2">
-                No vendors yet
-              </Text>
-              <Text className="text-gray-500 dark:text-gray-400 text-center mb-4">
-                Be the first to add a vendor to this category
-              </Text>
-              <Pressable
-                className="bg-primary-600 dark:bg-primary-500 rounded-xl px-6 py-3"
-                onPress={() => setShowAddVendorModal(true)}
-              >
-                <Text className="text-white font-semibold">Add Vendor</Text>
+
+                  {/* Vendor Logo Container - Matching offer-detail styling */}
+                  <View
+                    style={{
+                      width: 70,
+                      height: 70,
+                      backgroundColor: "#FFFFFF",
+                      borderRadius: 14,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      marginTop: 8,
+                      borderWidth: 1,
+                      borderColor: "#E5E5E5",
+                    }}
+                  >
+                    {brandLogos[vendor.vendor] &&
+                    !failedLogos.has(vendor.vendor) ? (
+                      <Image
+                        source={{ uri: brandLogos[vendor.vendor] }}
+                        style={{ width: 60, height: 60, borderRadius: 10 }}
+                        resizeMode="contain"
+                        onError={() => {
+                          setFailedLogos((prev) =>
+                            new Set(prev).add(vendor.vendor)
+                          );
+                        }}
+                      />
+                    ) : (
+                      <Text style={{ fontSize: 48 }}>{vendor.icon}</Text>
+                    )}
+                  </View>
+
+                  {/* Vendor Name - Fixed height container */}
+                  <View
+                    style={{
+                      height: 32, // Fixed height for name area
+                      width: "100%",
+                      marginTop: 6,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingHorizontal: 4,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: "600",
+                        color: "#1A1A1A",
+                        textAlign: "center",
+                      }}
+                      numberOfLines={2}
+                    >
+                      {vendor.vendor}
+                    </Text>
+                  </View>
+                </View>
               </Pressable>
-            </View>
-          </View>
-        ) : (
-          <View className="bg-white dark:bg-gray-800 rounded-2xl p-8 mb-6 shadow-sm">
-            <View className="items-center">
-              <Ionicons name="search-outline" size={48} color="#9CA3AF" />
-              <Text className="text-lg font-semibold text-gray-700 dark:text-gray-300 mt-4 mb-2">
-                No vendors found
-              </Text>
-              <Text className="text-gray-500 dark:text-gray-400 text-center">
-                Try adjusting your search or filters to find more vendors
-              </Text>
-              <Pressable
-                className="mt-4 bg-primary-600 dark:bg-primary-500 rounded-xl px-6 py-3"
-                onPress={() => {
-                  setSearchQuery("");
-                  setMinRating(0);
-                  setMaxDiscount(100);
-                  setSortBy("name");
-                }}
-              >
-                <Text className="text-white font-semibold">Clear Filters</Text>
-              </Pressable>
-            </View>
+            ))}
           </View>
         )}
 
-        {/* Load More */}
-        {filteredVendors.length > 0 && (
-          <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
-            <Pressable className="items-center">
-              <Text className="text-primary-600 dark:text-primary-400 font-semibold">
-                Load More Vendors
-              </Text>
-            </Pressable>
-          </View>
-        )}
+        {/* Upcoming Big Offers Vendors Section - Elevated Banner */}
+        <Pressable
+          style={{
+            backgroundColor: "#004e00",
+            marginHorizontal: 16,
+            marginTop: 20,
+            marginBottom: 32,
+            borderRadius: 16,
+            paddingVertical: 20,
+            paddingHorizontal: 24,
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: 64,
+            // Elevated shadow for iOS
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.25,
+            shadowRadius: 10,
+            // Elevated shadow for Android
+            elevation: 8,
+            borderWidth: 1,
+            borderColor: "#003300",
+          }}
+          onPress={() => {
+            // Add navigation or action here if needed
+          }}
+        >
+          <Text
+            style={{
+              color: "#FFFFFF",
+              fontSize: 18,
+              fontWeight: "bold",
+              textAlign: "center",
+              letterSpacing: 1,
+            }}
+          >
+            Upcoming Big Offers Vendors
+          </Text>
+        </Pressable>
       </ScrollView>
 
-      {/* Floating Action Button */}
-      <Pressable
-        className="absolute bottom-6 right-6 bg-primary-600 dark:bg-primary-500 rounded-full w-14 h-14 items-center justify-center shadow-lg"
-        style={{ bottom: insets.bottom + 24 }}
-        onPress={() => setShowAddVendorModal(true)}
-      >
-        <Ionicons name="add" size={28} color="#FFFFFF" />
-      </Pressable>
-
-      {/* Add Vendor Modal */}
-      <Modal
-        visible={showAddVendorModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowAddVendorModal(false)}
-      >
-        <View className="flex-1 bg-black/60 justify-end">
-          <Pressable
-            className="flex-1"
-            onPress={() => setShowAddVendorModal(false)}
-          />
-          <View className="bg-white dark:bg-gray-800 rounded-t-3xl max-h-[85%] shadow-2xl">
-            {/* Drag Handle */}
-            <View className="items-center pt-3 pb-2">
-              <View className="w-12 h-1 bg-gray-300 dark:bg-gray-600 rounded-full" />
-            </View>
-
-            {/* Header */}
-            <View className="flex-row items-center justify-between px-6 pt-2 pb-6 border-b border-gray-200 dark:border-gray-700">
-              <Text className="text-2xl font-bold text-gray-900 dark:text-white">
-                Add New Vendor
-              </Text>
-              <Pressable
-                className="w-10 h-10 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700"
-                onPress={() => setShowAddVendorModal(false)}
-              >
-                <Ionicons name="close" size={20} color="#6B7280" />
-              </Pressable>
-            </View>
-
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              className="px-6"
-              contentContainerStyle={{ paddingBottom: 24 }}
-            >
-              {/* Vendor Name */}
-              <View className="mb-5">
-                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
-                  Vendor Name *
-                </Text>
-                <TextInput
-                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
-                  placeholder="Enter vendor name"
-                  placeholderTextColor="#9CA3AF"
-                  value={newVendor.name}
-                  onChangeText={(text) =>
-                    setNewVendor({ ...newVendor, name: text })
-                  }
-                />
-              </View>
-
-              {/* Logo */}
-              <View className="mb-5">
-                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
-                  Logo Emoji
-                </Text>
-                <View className="items-center">
-                  <TextInput
-                    className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white text-3xl text-center border border-gray-200 dark:border-gray-600 w-20"
-                    placeholder="🏪"
-                    placeholderTextColor="#9CA3AF"
-                    value={newVendor.logo}
-                    onChangeText={(text) =>
-                      setNewVendor({ ...newVendor, logo: text || "🏪" })
-                    }
-                    maxLength={2}
-                  />
-                </View>
-              </View>
-
-              {/* Discount */}
-              <View className="mb-5">
-                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
-                  Discount (%) *
-                </Text>
-                <TextInput
-                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
-                  placeholder="e.g., 15"
-                  placeholderTextColor="#9CA3AF"
-                  value={newVendor.discount}
-                  onChangeText={(text) =>
-                    setNewVendor({ ...newVendor, discount: text })
-                  }
-                  keyboardType="numeric"
-                />
-              </View>
-
-              {/* Distance */}
-              <View className="mb-5">
-                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
-                  Distance (km) *
-                </Text>
-                <TextInput
-                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
-                  placeholder="e.g., 1.5"
-                  placeholderTextColor="#9CA3AF"
-                  value={newVendor.distance}
-                  onChangeText={(text) =>
-                    setNewVendor({ ...newVendor, distance: text })
-                  }
-                  keyboardType="decimal-pad"
-                />
-              </View>
-
-              {/* Rating */}
-              <View className="mb-5">
-                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
-                  Rating (0-5) *
-                </Text>
-                <TextInput
-                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
-                  placeholder="e.g., 4.5"
-                  placeholderTextColor="#9CA3AF"
-                  value={newVendor.rating}
-                  onChangeText={(text) =>
-                    setNewVendor({ ...newVendor, rating: text })
-                  }
-                  keyboardType="decimal-pad"
-                />
-              </View>
-
-              {/* Location (Optional) */}
-              <View className="mb-6">
-                <Text className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2.5">
-                  Location (Optional)
-                </Text>
-                <TextInput
-                  className="bg-gray-50 dark:bg-gray-700 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600"
-                  placeholder="e.g., Dhaka"
-                  placeholderTextColor="#9CA3AF"
-                  value={newVendor.location}
-                  onChangeText={(text) =>
-                    setNewVendor({ ...newVendor, location: text })
-                  }
-                />
-              </View>
-
-              {/* Action Buttons */}
-              <View className="flex-row gap-3 pt-2">
-                <Pressable
-                  className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-xl py-4 items-center justify-center active:opacity-70"
-                  onPress={() => {
-                    setShowAddVendorModal(false);
-                    setNewVendor({
-                      name: "",
-                      logo: "🏪",
-                      discount: "",
-                      distance: "",
-                      rating: "",
-                      location: "",
-                    });
-                  }}
-                >
-                  <Text className="text-gray-700 dark:text-gray-300 font-semibold text-base">
-                    Cancel
-                  </Text>
-                </Pressable>
-                <Pressable
-                  className="flex-1 bg-primary-600 dark:bg-primary-500 rounded-xl py-4 items-center justify-center shadow-lg active:opacity-80"
-                  onPress={handleAddVendor}
-                >
-                  <Text className="text-white font-semibold text-base">
-                    Add Vendor
-                  </Text>
-                </Pressable>
-              </View>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Filter Modal */}
-      {/* <FilterModal /> */}
+      {/* Offer-specific view: no add-vendor modal */}
     </View>
   );
 }

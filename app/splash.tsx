@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Image, Text, View } from "react-native";
 
 export default function SplashScreen() {
   const [isLoading, setIsLoading] = useState(true);
@@ -65,32 +65,21 @@ export default function SplashScreen() {
     <View
       style={{
         flex: 1,
-        backgroundColor: "#667eea",
+        backgroundColor: "#000000",
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <View
+      {/* App Logo */}
+      <Image
+        source={require("../assets/images/tylogo.png")}
         style={{
-          width: 96,
-          height: 96,
-          backgroundColor: "white",
-          borderRadius: 48,
-          alignItems: "center",
-          justifyContent: "center",
+          width: 200,
+          height: 200,
+          resizeMode: "contain",
           marginBottom: 32,
         }}
-      >
-        <Text
-          style={{
-            fontSize: 36,
-            fontWeight: "bold",
-            color: "#667eea",
-          }}
-        >
-          TY
-        </Text>
-      </View>
+      />
 
       <Text
         style={{

@@ -1,215 +1,148 @@
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { Ionicons } from "@expo/vector-icons";
+import { Entypo, Ionicons } from "@expo/vector-icons";
+import AntDesign from "@expo/vector-icons/AntDesign";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React, { useRef } from "react";
+import * as ScreenCapture from "expo-screen-capture";
+import React, { useEffect, useRef } from "react";
+
 import {
   Animated,
   Image,
+  Linking,
   Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CategoryIcon } from "../../components/icons/CategoryIcon";
 import { AccessibilityRoles } from "../../constants/Accessibility";
 import {
   FontScalingStyles,
   useRTLAndFontScaling,
 } from "../../constants/RTLSupport";
 import { TouchTargetConfigs } from "../../constants/TouchTargets";
+import { useAuth } from "../../hooks/useAuth";
 
-// Mock user balance (in a real app, this would come from state/context)
-const userBalance = {
-  current: 1250, // in taka
-  name: "Rashida Rahman", // Bangladeshi name for demo
-};
-
-// Helper function to check if offer is expired
-const isOfferExpired = (validUntil: string): boolean => {
-  const now = new Date();
-  const expiryDate = new Date(validUntil);
-  return now > expiryDate;
-};
-
-const brandLogos: Record<string, string> = {
-  // Grocery & supermarkets
-  Shwapno: "https://logo.clearbit.com/shwapno.com",
-  "Meena Bazar": "https://logo.clearbit.com/meenabazar.com.bd",
-  Agora: "https://logo.clearbit.com/agora.com.bd",
-  // Fashion
-  Aarong: "https://logo.clearbit.com/aarong.com",
-  Sailor: "https://logo.clearbit.com/sailor.clothing",
-  "La Reve": "https://logo.clearbit.com/lareve.com.bd",
-};
-
-const offers = [
+const categories = [
   {
     id: 1,
-    title: "15% Off on Groceries",
-    vendor: "Shwapno",
-    category: "Grocery",
-    discount: "15%",
-    takaRequired: 150,
-    validUntil: "Dec 31, 2024",
-    icon: "🛒",
-    isNew: true,
-    offerId: "shwapno-15-off",
-    isExpired: isOfferExpired("December 31, 2024"),
+    name: "Grocery",
+    icon: "cart" as const,
+
+    range: "7% - 30%",
   },
   {
     id: 2,
-    title: "20% Off on Groceries",
-    vendor: "Meena Bazar",
-    category: "Grocery",
-    discount: "20%",
-    takaRequired: 200,
-    validUntil: "Jan 15, 2025",
-    icon: "🛒",
-    isNew: true,
-    offerId: "meena-bazar-20-off",
-    isExpired: isOfferExpired("January 15, 2025"),
+    name: "Health/Medicine",
+    icon: "hospital" as const, // Using custom StreamlineHQ icon
+
+    range: "10% - 40%",
   },
   {
     id: 3,
-    title: "12% Off on Smartphones",
-    vendor: "Samsung",
-    category: "Electronics",
-    discount: "12%",
-    takaRequired: 250,
-    validUntil: "Nov 20, 2024",
-    icon: "📱",
-    isNew: true,
-    offerId: "samsung-12-off",
-    isExpired: isOfferExpired("November 20, 2024"),
+    name: "Mobile Phones",
+    icon: "phone-portrait" as const,
+
+    range: "5% - 20%",
   },
   {
     id: 4,
-    title: "25% Off on Fashion",
-    vendor: "Aarong",
-    category: "Fashion",
-    discount: "25%",
-    takaRequired: 300,
-    validUntil: "Jan 10, 2025",
-    icon: "👗",
-    isNew: false,
-    offerId: "aarong-25-off",
-    isExpired: isOfferExpired("January 10, 2025"),
+    name: "Tourist Hotels",
+    icon: "business" as const,
+    range: "15% - 50%",
   },
   {
     id: 5,
-    title: "18% Off on Groceries",
-    vendor: "Unimart",
-    category: "Grocery",
-    discount: "18%",
-    takaRequired: 180,
-    validUntil: "Oct 15, 2024",
-    icon: "🛒",
-    isNew: false,
-    offerId: "unimart-18-off",
-    isExpired: isOfferExpired("October 15, 2024"),
+    name: "Transport",
+    icon: "train" as const,
+    range: "10% - 40%",
   },
   {
     id: 6,
-    title: "15% Off on Medicine",
-    vendor: "Al-Shefa Pharmacy",
-    category: "Health/Medicine",
-    discount: "15%",
-    takaRequired: 175,
-    validUntil: "Jan 5, 2025",
-    icon: "💊",
-    isNew: true,
-    offerId: "al-shefa-15-off",
-    isExpired: isOfferExpired("January 5, 2025"),
+    name: "Food & Sweets",
+    icon: "restaurant" as const,
+    range: "10% - 50%",
   },
   {
     id: 7,
-    title: "20% Off on Diagnostic",
-    vendor: "Popular Diagnostic Center",
-    category: "Hospitals/Diagnostics",
-    discount: "20%",
-    takaRequired: 280,
-    validUntil: "Sep 30, 2024",
-    icon: "🏥",
-    isNew: false,
-    offerId: "popular-diagnostic-20-off",
-    isExpired: isOfferExpired("September 30, 2024"),
+    name: "Fashion & Footwear",
+    icon: "shirt" as const,
+    range: "7% - 30%",
   },
   {
     id: 8,
-    title: "15% Off on Hotel Stay",
-    vendor: "Hotel Sea Uttora",
-    category: "Tourist Hotels",
-    discount: "15%",
-    takaRequired: 400,
-    validUntil: "Feb 15, 2025",
-    icon: "🏨",
-    isNew: true,
-    offerId: "hotel-sea-uttora-15-off",
-    isExpired: isOfferExpired("February 15, 2025"),
+    name: "Online Shops",
+    icon: "bag" as const,
+    range: "10% - 50%",
   },
   {
     id: 9,
-    title: "10% Off on Daily Essentials",
-    vendor: "Agora",
-    category: "Grocery",
-    discount: "10%",
-    takaRequired: 120,
-    validUntil: "Dec 20, 2025",
-    icon: "🛒",
-    isNew: true,
-    offerId: "agora-10-off",
-    isExpired: isOfferExpired("December 20, 2025"),
+    name: "Furniture",
+    icon: "bed" as const,
+    range: "7% - 30%",
   },
   {
     id: 10,
-    title: "22% Off on Fashion",
-    vendor: "Sailor",
-    category: "Fashion",
-    discount: "22%",
-    takaRequired: 260,
-    validUntil: "Jan 30, 2026",
-    icon: "👔",
-    isNew: true,
-    offerId: "sailor-22-off",
-    isExpired: isOfferExpired("January 30, 2026"),
+    name: "Cosmetics",
+    icon: "sparkles" as const,
+    range: "12% - 40%",
   },
   {
     id: 11,
-    title: "18% Off on Women’s Wear",
-    vendor: "La Reve",
-    category: "Fashion",
-    discount: "18%",
-    takaRequired: 220,
-    validUntil: "Jan 15, 2026",
-    icon: "👗",
-    isNew: true,
-    offerId: "lareve-18-off",
-    isExpired: isOfferExpired("January 15, 2026"),
+    name: "Electronics",
+    icon: "hardware-chip" as const,
+    range: "10% - 50%",
+  },
+  {
+    id: 12,
+    name: "Automobiles & Motorcycles",
+    icon: "car-sport" as const,
+    range: "10% - 50%",
   },
 ];
 
 export default function OffersScreen() {
   const insets = useSafeAreaInsets();
-  const colorScheme = useColorScheme();
   const { getFlexDirection, styles: rtlStyles } = useRTLAndFontScaling();
   const profileScale = useRef(new Animated.Value(1)).current;
+  const { isAuthenticated } = useAuth();
 
   const colors = {
-    background: colorScheme === "dark" ? "#1F2937" : "#F2F2F7",
-    cardBackground: colorScheme === "dark" ? "#374151" : "#FFFFFF",
-    textPrimary: colorScheme === "dark" ? "#F9FAFB" : "#1A1A1A",
-    textSecondary: colorScheme === "dark" ? "#9CA3AF" : "#687076",
-    borderColor: colorScheme === "dark" ? "#4B5563" : "#E5E5E5",
-    iconBackground: colorScheme === "dark" ? "#4B5563" : "#F2F2F7",
+    background: "#F2F2F7",
+    cardBackground: "#FFFFFF",
+    textPrimary: "#1A1A1A",
+    textSecondary: "#687076",
+    borderColor: "#E5E5E5",
+    iconBackground: "#F2F2F7",
     primary: "#007AFF",
   };
 
-  const handleOfferPress = (offer: (typeof offers)[0]) => {
-    // Navigate directly to offer detail page
+  // Requirement 3.5: Prevent screenshots on Home page when logged in
+  useEffect(() => {
+    let isActive = true;
+    (async () => {
+      if (isAuthenticated) {
+        try {
+          await ScreenCapture.preventScreenCaptureAsync();
+        } catch (e) {}
+      } else {
+        try {
+          await ScreenCapture.allowScreenCaptureAsync();
+        } catch (e) {}
+      }
+    })();
+    return () => {
+      if (!isActive) return;
+      // Re-allow on unmount to avoid locking other screens
+      ScreenCapture.allowScreenCaptureAsync().catch(() => {});
+    };
+  }, [isAuthenticated]);
+
+  const handleCategoryPress = (categoryName: string) => {
     router.push({
-      pathname: "/offer-detail",
-      params: { offerId: offer.offerId },
+      pathname: "/category-detail",
+      params: { category: categoryName },
     });
   };
 
@@ -230,14 +163,10 @@ export default function OffersScreen() {
     router.push("/profile");
   };
 
-  const handleNotificationsPress = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    // Handle notifications - can add modal later
-  };
+  const WEBSITE_URL = "https://www.thankyoubd.com";
 
-  const handleBalancePress = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push("/points-balance"); // Keep route name for now
+  const handleOpenWebsite = () => {
+    Linking.openURL(WEBSITE_URL).catch(() => {});
   };
 
   return (
@@ -251,7 +180,7 @@ export default function OffersScreen() {
       accessibilityLabel="Offers home screen"
       accessibilityRole={AccessibilityRoles.TEXT}
     >
-      {/* Header with Logo and User Info */}
+      {/* Header with Logo and Info (per mock) */}
       <View
         style={{
           backgroundColor: colors.cardBackground,
@@ -271,343 +200,287 @@ export default function OffersScreen() {
             marginBottom: 16,
           }}
         >
-          <View
-            style={{
-              flexDirection: getFlexDirection("row"),
-              alignItems: "center",
-            }}
-          >
+          <View style={{ flex: 1 }}>
             <View
               style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                backgroundColor: colors.primary,
-                justifyContent: "center",
+                flexDirection: getFlexDirection("row"),
                 alignItems: "center",
-                marginRight: 12,
               }}
-              accessible={true}
-              accessibilityLabel="Thank You BD app logo"
-              accessibilityRole={AccessibilityRoles.IMAGE}
             >
-              <Text
+              <View
                 style={{
-                  color: "#FFFFFF",
-                  fontWeight: "bold",
-                  ...FontScalingStyles.text.lg(),
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  marginRight: 12,
                 }}
+                accessible={true}
+                accessibilityLabel="Thank You BD app logo"
+                accessibilityRole={AccessibilityRoles.IMAGE}
               >
-                TY
-              </Text>
-            </View>
-            <View>
+                <Image
+                  source={require("../../assets/images/tylogo.png")}
+                  style={{ width: 40, height: 40 }}
+                  resizeMode="contain"
+                />
+              </View>
               <Text
                 style={{
                   fontWeight: "bold",
                   color: colors.textPrimary,
-                  ...FontScalingStyles.text.xl(),
+                  ...FontScalingStyles.text.lg(),
                   ...rtlStyles.text.auto,
                 }}
               >
                 Thank You BD
               </Text>
-              <Text
-                style={{
-                  color: colors.textSecondary,
-                  ...FontScalingStyles.text.sm(),
-                  ...rtlStyles.text.auto,
-                }}
-              >
-                Offers
-              </Text>
             </View>
+
+            {/* Social Icons - Separate section */}
           </View>
 
-          <View
-            style={{
-              flexDirection: getFlexDirection("row"),
-              alignItems: "center",
-            }}
-          >
+          <Animated.View style={{ transform: [{ scale: profileScale }] }}>
             <Pressable
               style={[
                 TouchTargetConfigs.button.icon,
                 {
-                  marginRight: 12,
                   backgroundColor: colors.iconBackground,
                   borderRadius: 22,
                 },
               ]}
               accessible={true}
-              accessibilityLabel="Notification button"
-              accessibilityHint="Tap to view notifications"
+              accessibilityLabel="Profile button"
+              accessibilityHint="Tap to navigate to profile"
               accessibilityRole={AccessibilityRoles.BUTTON}
-              onPress={handleNotificationsPress}
+              onPress={handleProfilePress}
             >
               <Ionicons
-                name="notifications-outline"
+                name="person-outline"
                 size={24}
                 color={colors.primary}
               />
             </Pressable>
-
-            <Animated.View style={{ transform: [{ scale: profileScale }] }}>
-              <Pressable
-                style={[
-                  TouchTargetConfigs.button.icon,
-                  {
-                    backgroundColor: colors.iconBackground,
-                    borderRadius: 22,
-                  },
-                ]}
-                accessible={true}
-                accessibilityLabel="Profile button"
-                accessibilityHint="Tap to navigate to profile"
-                accessibilityRole={AccessibilityRoles.BUTTON}
-                onPress={handleProfilePress}
-              >
-                <Ionicons
-                  name="person-outline"
-                  size={24}
-                  color={colors.primary}
-                />
-              </Pressable>
-            </Animated.View>
-          </View>
+          </Animated.View>
         </View>
 
-        {/* User-Specific Balance Card */}
-        <Pressable
-          onPress={handleBalancePress}
+        {/* VIP Access Card */}
+        <View
           style={{
+            marginTop: 6,
             backgroundColor: colors.primary + "10",
             borderRadius: 12,
-            padding: 16,
-            flexDirection: getFlexDirection("row"),
-            alignItems: "center",
-            justifyContent: "space-between",
+            padding: 10,
+            borderWidth: 1,
+            borderColor: colors.primary + "20",
           }}
-          accessible={true}
-          accessibilityLabel={`Your balance: ${userBalance.current} Points`}
-          accessibilityRole={AccessibilityRoles.BUTTON}
         >
           <View
             style={{
               flexDirection: getFlexDirection("row"),
               alignItems: "center",
+              justifyContent: "space-between",
             }}
           >
             <View
               style={{
-                width: 48,
-                height: 48,
-                borderRadius: 24,
-                backgroundColor: colors.primary,
-                justifyContent: "center",
+                flexDirection: getFlexDirection("row"),
                 alignItems: "center",
-                marginRight: 12,
+                flex: 1,
               }}
             >
-              <Ionicons name="wallet-outline" size={24} color="#FFFFFF" />
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
+                  backgroundColor: colors.primary,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  marginRight: 8,
+                }}
+              >
+                <Ionicons name="star" size={18} color="#FFFFFF" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    color: colors.textPrimary,
+                    fontWeight: "700",
+                    ...FontScalingStyles.text.base(),
+                    ...rtlStyles.text.auto,
+                  }}
+                >
+                  VIP Access # 331037
+                </Text>
+                <Text
+                  style={{
+                    color: colors.textSecondary,
+                    marginTop: 2,
+                    ...FontScalingStyles.text.xs(),
+                    ...rtlStyles.text.auto,
+                  }}
+                >
+                  Enjoy exclusive benefits and discounts
+                </Text>
+              </View>
             </View>
-            <View>
+            <View
+              style={{
+                backgroundColor: "#FFBF00",
+                borderRadius: 12,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+            >
+              <Ionicons name="star" size={12} color="#FFFFFF" />
               <Text
                 style={{
-                  color: colors.textSecondary,
-                  ...FontScalingStyles.text.sm(),
-                  ...rtlStyles.text.auto,
-                }}
-              >
-                {userBalance.name}
-              </Text>
-              <Text
-                style={{
+                  color: "#FFFFFF",
                   fontWeight: "bold",
-                  color: colors.textPrimary,
-                  ...FontScalingStyles.text.xl(),
-                  ...rtlStyles.text.auto,
+                  marginLeft: 3,
+                  ...FontScalingStyles.text.xs(),
                 }}
               >
-                ৳ {userBalance.current.toLocaleString()} Points
+                30
               </Text>
             </View>
           </View>
-          <Ionicons
-            name="chevron-forward"
-            size={20}
-            color={colors.textSecondary}
-          />
-        </Pressable>
+        </View>
+        <View
+          style={{
+            flexDirection: getFlexDirection("row"),
+            alignItems: "center",
+            marginTop: 8,
+          }}
+        >
+          <Pressable
+            onPress={handleOpenWebsite}
+            style={{
+              marginRight: 8,
+              width: 32,
+              height: 32,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <Ionicons name="globe-outline" size={24} color={colors.primary} />
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              Linking.openURL("https://www.facebook.com/thankyoubd").catch(
+                (err) => console.error("Failed to open Facebook", err)
+              );
+            }}
+            style={{
+              marginRight: 8,
+              width: 32,
+              height: 32,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <Ionicons name="logo-facebook" size={24} color="#1877F2" />
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              Linking.openURL("https://wa.me/8801712345678").catch((err) =>
+                console.error("Failed to open WhatsApp", err)
+              );
+            }}
+            style={{
+              width: 32,
+              height: 32,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <Ionicons name="logo-whatsapp" size={24} color="#25D366" />
+          </Pressable>
+        </View>
       </View>
 
-      {/* Offers Content */}
+      {/* Categories Content */}
       <ScrollView
-        style={{
-          flex: 1,
-          paddingHorizontal: 16,
-          paddingTop: 16,
-        }}
+        className="flex-1"
         contentContainerStyle={{
-          paddingBottom: 100, // Extra padding for tab bar
-          paddingTop: 16, // More space above
+          paddingBottom: 120,
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Simple list only */}
-        {/* Offers List */}
-        <View className="space-y-6 gap-y-3">
-          {offers.slice(0, 8).map((offer) => {
-            const hasEnoughBalance = userBalance.current >= offer.takaRequired;
-            return (
-              <Pressable
-                key={offer.id}
-                className={`bg-white dark:bg-gray-800 rounded-2xl p-5 border ${
-                  offer.isExpired
-                    ? "border-gray-300 dark:border-gray-600 opacity-75"
-                    : "border-gray-200 dark:border-gray-700"
-                } shadow-sm`}
-                onPress={() => handleOfferPress(offer)}
-              >
-                <View className="flex-row items-center">
-                  {/* Offer Icon */}
+        {/* Categories Section with Heading and Background */}
+        <View className="bg-gray-50 rounded-3xl pt-5 px-2 pb-8 mt-4 shadow-sm border border-gray-200">
+          {/* Categories Heading */}
+          <Text className="text-2xl font-semibold text-gray-900 pb-10">
+            Categories
+          </Text>
+
+          {/* Categories Grid */}
+          <View className="flex-row flex-wrap justify-between">
+            {categories.map((category, index) => {
+              return (
+                <Pressable
+                  key={category.id}
+                  className="w-[24%] mb-10 rounded-2xl active:opacity-80 bg-white "
+                  onPress={() => handleCategoryPress(category.name)}
+                  accessible={true}
+                  accessibilityLabel={`${category.name} category card`}
+                  accessibilityRole={AccessibilityRoles.BUTTON}
+                  style={{
+                    position: "relative",
+                    overflow: "visible",
+                  }}
+                >
                   <View
-                    className={`w-16 h-16 rounded-xl items-center justify-center mr-5 ${
-                      offer.isExpired
-                        ? "bg-gray-200 dark:bg-gray-600"
-                        : "bg-gray-100 dark:bg-gray-700"
-                    }`}
+                    style={{
+                      position: "absolute",
+                      top: -12,
+                      alignSelf: "center",
+                      backgroundColor: "#004e00",
+                      paddingHorizontal: 8,
+                      paddingVertical: 2,
+                      borderRadius: 10,
+                    }}
                   >
-                    {brandLogos[offer.vendor] ? (
-                      <Image
-                        source={{ uri: brandLogos[offer.vendor] }}
-                        style={{ width: 48, height: 48, borderRadius: 10 }}
-                        resizeMode="contain"
-                      />
-                    ) : (
-                      <Text className="text-3xl">{offer.icon}</Text>
-                    )}
-                  </View>
+                    <Text className="text-white text-xs font-semibold flex-row items-center gap-1">
+                      <AntDesign name="tag" size={10} color="white" />
 
-                  {/* Offer Details */}
-                  <View className="flex-1">
-                    <View className="flex-row items-center justify-between mb-2">
-                      <Text
-                        className={`text-lg font-bold ${
-                          offer.isExpired
-                            ? "text-gray-500 dark:text-gray-400"
-                            : "text-gray-900 dark:text-white"
-                        }`}
-                      >
-                        {offer.title}
-                      </Text>
-                      <View className="flex-row items-center gap-2">
-                        {offer.isExpired && (
-                          <View className="bg-red-100 dark:bg-red-900 rounded-full px-2 py-1">
-                            <Text className="text-red-700 dark:text-red-300 text-xs font-bold">
-                              EXPIRED
-                            </Text>
-                          </View>
-                        )}
-                        {offer.isNew && !offer.isExpired && (
-                          <View className="bg-red-100 dark:bg-red-900 rounded-full px-2 py-1">
-                            <Text className="text-red-700 dark:text-red-300 text-xs font-bold">
-                              NEW
-                            </Text>
-                          </View>
-                        )}
-                      </View>
-                    </View>
-
-                    <Text
-                      className={`text-sm mb-2 ${
-                        offer.isExpired
-                          ? "text-gray-400 dark:text-gray-500"
-                          : "text-gray-600 dark:text-gray-400"
-                      }`}
-                    >
-                      {offer.vendor} • {offer.category}
+                      {category.range}
                     </Text>
-
-                    <View className="flex-row items-center justify-between mb-2">
-                      <View className="flex-row items-center flex-wrap">
-                        <View
-                          className={`rounded-full px-3 py-1 mr-3 ${
-                            offer.isExpired
-                              ? "bg-gray-200 dark:bg-gray-600"
-                              : "bg-green-100 dark:bg-green-900"
-                          }`}
-                        >
-                          <Text
-                            className={`text-sm font-bold ${
-                              offer.isExpired
-                                ? "text-gray-500 dark:text-gray-400"
-                                : "text-green-700 dark:text-green-300"
-                            }`}
-                          >
-                            {offer.discount}
-                          </Text>
-                        </View>
-                        <View
-                          className={`rounded-full px-3 py-1 mr-3 ${
-                            offer.isExpired
-                              ? "bg-gray-200 dark:bg-gray-600"
-                              : "bg-primary-100 dark:bg-primary-900"
-                          }`}
-                        >
-                          <Text
-                            className={`text-xs font-semibold ${
-                              offer.isExpired
-                                ? "text-gray-500 dark:text-gray-400"
-                                : "text-primary-700 dark:text-primary-300"
-                            }`}
-                          >
-                            ৳ {offer.takaRequired}
-                          </Text>
-                        </View>
-                      </View>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={20}
-                        color={offer.isExpired ? "#9CA3AF" : "#6B7280"}
-                      />
-                    </View>
-
-                    <View className="flex-row items-center justify-between mt-2">
-                      <Text
-                        className={`text-xs ${
-                          offer.isExpired
-                            ? "text-gray-400 dark:text-gray-500"
-                            : "text-gray-500 dark:text-gray-400"
-                        }`}
-                      >
-                        Valid until {offer.validUntil}
-                      </Text>
-                      {!offer.isExpired && !hasEnoughBalance && (
-                        <View className="bg-orange-100 dark:bg-orange-900 rounded-full px-2 py-1">
-                          <Text className="text-orange-700 dark:text-orange-300 text-xs font-semibold">
-                            Need ৳ {offer.takaRequired - userBalance.current}{" "}
-                            more taka
-                          </Text>
-                        </View>
-                      )}
-                    </View>
                   </View>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+                  <View className="items-center justify-center p-2">
+                    <View
+                      className="my-2"
+                      style={{
+                        width: 46,
+                        height: 46,
 
-        {/* Load More */}
-        {/* <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 mt-8 shadow-sm">
-          <Pressable className="items-center">
-            <Text className="text-primary-600 dark:text-primary-400 font-semibold">
-              Load More Offers
-            </Text>
-          </Pressable>
-        </View> */}
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <CategoryIcon name={category.name} size={80} />
+                    </View>
+                    <Text className="font-semibold text-sm text-center mb-1.5 text-gray-900                    ">
+                      {category.name}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
       </ScrollView>
+      {/* Floating Discount Button */}
+      <Pressable className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#006ee6] rounded-2xl px-6 py-4  flex-row items-center justify-center gap-2">
+        <Entypo name="arrow-up" size={20} color="#FFFFFF" />
+        <Text className="text-white font-extrabold text-xl">5% - 50%</Text>
+      </Pressable>
     </View>
   );
 }

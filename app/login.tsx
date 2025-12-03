@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { useAuth } from "../hooks/useAuth";
+import { useSubscription } from "../hooks/useSubscription";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
@@ -27,6 +28,7 @@ export default function LoginScreen() {
     handleEmailLogin,
     isLoading,
   } = useAuth();
+  const { hasSubscription, isLoading: subscriptionLoading } = useSubscription();
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -60,6 +62,27 @@ export default function LoginScreen() {
   };
 
   const handleLogin = async () => {
+    // Check if user has an active subscription (Requirement 2.6)
+    if (!subscriptionLoading && !hasSubscription) {
+      Alert.alert(
+        "Subscription Required",
+        "You need to purchase a subscription before you can log in. Would you like to purchase a package now?",
+        [
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+          {
+            text: "Purchase Package",
+            onPress: () => {
+              router.push("/package-selection");
+            },
+          },
+        ]
+      );
+      return;
+    }
+
     const emailError = validateEmail(email);
     const passwordError = validatePassword(password);
 
@@ -81,6 +104,27 @@ export default function LoginScreen() {
   };
 
   const handleSocialLogin = async (provider: "google" | "facebook") => {
+    // Check if user has an active subscription (Requirement 2.6)
+    if (!subscriptionLoading && !hasSubscription) {
+      Alert.alert(
+        "Subscription Required",
+        "You need to purchase a subscription before you can log in. Would you like to purchase a package now?",
+        [
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+          {
+            text: "Purchase Package",
+            onPress: () => {
+              router.push("/package-selection");
+            },
+          },
+        ]
+      );
+      return;
+    }
+
     try {
       let result;
       if (provider === "google") {
@@ -108,11 +152,11 @@ export default function LoginScreen() {
   const getInputBorderColor = (isFocused: boolean, hasError: boolean) => {
     if (hasError) return "border-red-500";
     if (isFocused) return "border-primary-600";
-    return "border-gray-300 dark:border-gray-600";
+    return "border-gray-300";
   };
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
+    <View className="flex-1 bg-gray-50">
       <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
         {/* Header */}
         <View className="px-6 pt-16 pb-8">
@@ -120,10 +164,10 @@ export default function LoginScreen() {
             <View className="w-16 h-16 bg-primary-600 rounded-2xl items-center justify-center mb-4">
               <Text className="text-white font-bold text-2xl">TY</Text>
             </View>
-            <Text className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <Text className="text-2xl font-bold text-gray-900 mb-2">
               Welcome Back
             </Text>
-            <Text className="text-gray-600 dark:text-gray-400 text-center">
+            <Text className="text-gray-600 text-center">
               Sign in to your account to continue
             </Text>
           </View>
@@ -131,14 +175,14 @@ export default function LoginScreen() {
 
         {/* Login Form */}
         <View className="px-6 flex-1">
-          <View className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm">
+          <View className="bg-white rounded-2xl p-6 shadow-sm">
             {/* Email/Phone Input */}
             <View className="mb-4">
-              <Text className="text-gray-700 dark:text-gray-300 text-sm font-medium mb-2">
+              <Text className="text-gray-700 text-sm font-medium mb-2">
                 Email or Phone Number
               </Text>
               <View
-                className={`flex-row items-center bg-gray-100 dark:bg-gray-700 rounded-xl px-4 py-3 border-2 ${getInputBorderColor(isEmailFocused, !!errors.email)}`}
+                className={`flex-row items-center bg-gray-100 rounded-xl px-4 py-3 border-2 ${getInputBorderColor(isEmailFocused, !!errors.email)}`}
               >
                 <Ionicons
                   name="mail-outline"
@@ -158,7 +202,7 @@ export default function LoginScreen() {
                   }}
                   placeholder="Enter your email or phone"
                   placeholderTextColor="#9CA3AF"
-                  className="flex-1 ml-3 text-gray-900 dark:text-white"
+                  className="flex-1 ml-3 text-gray-900"
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -177,11 +221,11 @@ export default function LoginScreen() {
 
             {/* Password Input */}
             <View className="mb-6">
-              <Text className="text-gray-700 dark:text-gray-300 text-sm font-medium mb-2">
+              <Text className="text-gray-700 text-sm font-medium mb-2">
                 Password
               </Text>
               <View
-                className={`flex-row items-center bg-gray-100 dark:bg-gray-700 rounded-xl px-4 py-3 border-2 ${getInputBorderColor(isPasswordFocused, !!errors.password)}`}
+                className={`flex-row items-center bg-gray-100 rounded-xl px-4 py-3 border-2 ${getInputBorderColor(isPasswordFocused, !!errors.password)}`}
               >
                 <Ionicons
                   name="lock-closed-outline"
@@ -201,7 +245,7 @@ export default function LoginScreen() {
                   }}
                   placeholder="Enter your password"
                   placeholderTextColor="#9CA3AF"
-                  className="flex-1 ml-3 text-gray-900 dark:text-white"
+                  className="flex-1 ml-3 text-gray-900"
                   secureTextEntry={!showPassword}
                   autoCorrect={false}
                   editable={!isLoading}
@@ -229,7 +273,7 @@ export default function LoginScreen() {
 
             {/* Forgot Password */}
             <Pressable className="items-end mb-6" disabled={isLoading}>
-              <Text className="text-primary-600 dark:text-primary-400 text-sm font-medium">
+              <Text className="text-primary-600 text-sm font-medium">
                 Forgot Password?
               </Text>
             </Pressable>
@@ -259,7 +303,7 @@ export default function LoginScreen() {
             {/* Divider */}
             <View className="flex-row items-center mb-6">
               <View className="flex-1 h-px bg-gray-300 dark:bg-gray-600" />
-              <Text className="mx-4 text-gray-500 dark:text-gray-400 text-sm">
+              <Text className="mx-4 text-gray-500 text-sm">
                 or
               </Text>
               <View className="flex-1 h-px bg-gray-300 dark:bg-gray-600" />
@@ -270,10 +314,10 @@ export default function LoginScreen() {
               <Pressable
                 onPress={() => handleSocialLogin("google")}
                 disabled={isLoading}
-                className={`flex-row items-center justify-center bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl py-3 ${isLoading ? "opacity-50" : ""}`}
+                className={`flex-row items-center justify-center bg-white border border-gray-300 rounded-xl py-3 ${isLoading ? "opacity-50" : ""}`}
               >
                 <Ionicons name="logo-google" size={20} color="#DB4437" />
-                <Text className="text-gray-900 dark:text-white font-medium ml-3">
+                <Text className="text-gray-900 font-medium ml-3">
                   Continue with Google
                 </Text>
               </Pressable>
@@ -292,14 +336,14 @@ export default function LoginScreen() {
 
             {/* Sign Up Link */}
             <View className="flex-row justify-center">
-              <Text className="text-gray-600 dark:text-gray-400">
+              <Text className="text-gray-600">
                 Don&apos;t have an account?{" "}
               </Text>
               <Pressable
                 onPress={() => router.push("/register")}
                 disabled={isLoading}
               >
-                <Text className="text-primary-600 dark:text-primary-400 font-medium">
+                <Text className="text-primary-600 font-medium">
                   Sign Up
                 </Text>
               </Pressable>
@@ -309,7 +353,7 @@ export default function LoginScreen() {
 
         {/* Footer */}
         <View className="px-6 pb-8">
-          <Text className="text-gray-500 dark:text-gray-400 text-center text-xs">
+          <Text className="text-gray-500 text-center text-xs">
             By signing in, you agree to our Terms of Service and Privacy Policy
           </Text>
         </View>
