@@ -45,9 +45,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 dev-debug.log
+
 # Dependency directories
+
 # Environment variables
 .env
+
 # Editor directories and files
 .idea
 .vscode
@@ -56,8 +59,41 @@ dev-debug.log
 *.njsproj
 *.sln
 *.sw?
+
 # OS specific
+
 
 # Task files
 # tasks.json
-# tasks/ 
+# tasks/
+
+
+###########################################
+# Mobile App Build Files (Added as you asked)
+###########################################
+
+# Android builds
+*.apk
+*.aab
+*.apks
+*.aar
+
+# iOS builds
+*.ipa
+*.xcarchive
+*.xcworkspace
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj   # allow project file if needed
+!*.xcodeproj/xcshareddata/
+
+# Android/Expo build directories
+android/
+ios/
+build/
+
+# Expo EAS build artifacts
+*.tar.gz
+*.xcfilelist
+eas-build/
+
+###########################################
