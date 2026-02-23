@@ -1,5 +1,4 @@
-import { Entypo, Ionicons } from "@expo/vector-icons";
-import AntDesign from "@expo/vector-icons/AntDesign";
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import * as ScreenCapture from "expo-screen-capture";
@@ -125,17 +124,17 @@ export default function OffersScreen() {
       if (isAuthenticated) {
         try {
           await ScreenCapture.preventScreenCaptureAsync();
-        } catch (e) {}
+        } catch (e) { }
       } else {
         try {
           await ScreenCapture.allowScreenCaptureAsync();
-        } catch (e) {}
+        } catch (e) { }
       }
     })();
     return () => {
       if (!isActive) return;
       // Re-allow on unmount to avoid locking other screens
-      ScreenCapture.allowScreenCaptureAsync().catch(() => {});
+      ScreenCapture.allowScreenCaptureAsync().catch(() => { });
     };
   }, [isAuthenticated]);
 
@@ -166,29 +165,23 @@ export default function OffersScreen() {
   const WEBSITE_URL = "https://www.thankyoubd.com";
 
   const handleOpenWebsite = () => {
-    Linking.openURL(WEBSITE_URL).catch(() => {});
+    Linking.openURL(WEBSITE_URL).catch(() => { });
   };
 
   return (
     <View
-      style={{
-        flex: 1,
-        backgroundColor: colors.background,
-        ...rtlStyles.layout.auto,
-      }}
+      className="flex-1 bg-[#F2F2F7]"
       accessible={true}
       accessibilityLabel="Offers home screen"
       accessibilityRole={AccessibilityRoles.TEXT}
     >
-      {/* Header with Logo and Info (per mock) */}
+      {/* White strip: status bar + Thank You BD row only */}
       <View
         style={{
-          backgroundColor: colors.cardBackground,
+          backgroundColor: "#FFFFFF",
           paddingTop: insets.top + 10,
-          paddingBottom: 20,
+          paddingBottom: 14,
           paddingHorizontal: 20,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.borderColor,
           ...rtlStyles.layout.auto,
         }}
       >
@@ -197,7 +190,6 @@ export default function OffersScreen() {
             flexDirection: getFlexDirection("row"),
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: 16,
           }}
         >
           <View style={{ flex: 1 }}>
@@ -237,8 +229,6 @@ export default function OffersScreen() {
                 Thank You BD
               </Text>
             </View>
-
-            {/* Social Icons - Separate section */}
           </View>
 
           <Animated.View style={{ transform: [{ scale: profileScale }] }}>
@@ -264,18 +254,24 @@ export default function OffersScreen() {
             </Pressable>
           </Animated.View>
         </View>
+      </View>
 
+      {/* Header rest: VIP card + social (uses page background) */}
+      <View
+        style={{
+          paddingBottom: 20,
+          paddingHorizontal: 20,
+          ...rtlStyles.layout.auto,
+        }}
+      >
         {/* VIP Access Card */}
+
         <View
-          style={{
-            marginTop: 6,
-            backgroundColor: colors.primary + "10",
-            borderRadius: 12,
-            padding: 10,
-            borderWidth: 1,
-            borderColor: colors.primary + "20",
-          }}
+          className="bg-white rounded-2xl p-4 mt-8   "
         >
+          <Pressable className="absolute -top-5 left-1/2 -translate-x-1/2 bg-[#FF6000] rounded-full px-6 py-2  flex-row items-center justify-center gap-2">
+            <Text className="text-white font-extrabold">5% - 50%</Text>
+          </Pressable>
           <View
             style={{
               flexDirection: getFlexDirection("row"),
@@ -351,11 +347,7 @@ export default function OffersScreen() {
           </View>
         </View>
         <View
-          style={{
-            flexDirection: getFlexDirection("row"),
-            alignItems: "center",
-            marginTop: 8,
-          }}
+          className="flex-row items-center mt-4 gap-2"
         >
           <Pressable
             onPress={handleOpenWebsite}
@@ -367,7 +359,7 @@ export default function OffersScreen() {
               alignItems: "center",
             }}
           >
-            <Ionicons name="globe-outline" size={24} color={colors.primary} />
+            <Ionicons name="globe-outline" size={32} color={colors.primary} />
           </Pressable>
           <Pressable
             onPress={() => {
@@ -384,7 +376,7 @@ export default function OffersScreen() {
               alignItems: "center",
             }}
           >
-            <Ionicons name="logo-facebook" size={24} color="#1877F2" />
+            <Ionicons name="logo-facebook" size={32} color="#1877F2" />
           </Pressable>
           <Pressable
             onPress={() => {
@@ -400,7 +392,7 @@ export default function OffersScreen() {
               alignItems: "center",
             }}
           >
-            <Ionicons name="logo-whatsapp" size={24} color="#25D366" />
+            <Ionicons name="logo-whatsapp" size={32} color="#25D366" />
           </Pressable>
         </View>
       </View>
@@ -414,19 +406,18 @@ export default function OffersScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Categories Section with Heading and Background */}
-        <View className="bg-gray-50 rounded-3xl pt-5 px-2 pb-8 mt-4 shadow-sm border border-gray-200">
+        <View className="bg-gray-50 rounded-3xl pt-5 px-2 pb-8 mt-4 shadow-sm ">
           {/* Categories Heading */}
           <Text className="text-2xl font-semibold text-gray-900 pb-10">
             Categories
           </Text>
 
           {/* Categories Grid */}
-          <View className="flex-row flex-wrap justify-between">
+          <View className="flex-row flex-wrap justify-between rounded-full">
             {categories.map((category, index) => {
               return (
-                <Pressable
-                  key={category.id}
-                  className="w-[24%] mb-10 rounded-2xl active:opacity-80 bg-white "
+                <Pressable key={category.id}
+                  className="w-[24%] mb-2 active:opacity-80  "
                   onPress={() => handleCategoryPress(category.name)}
                   accessible={true}
                   accessibilityLabel={`${category.name} category card`}
@@ -434,26 +425,10 @@ export default function OffersScreen() {
                   style={{
                     position: "relative",
                     overflow: "visible",
-                  }}
-                >
-                  <View
-                    style={{
-                      position: "absolute",
-                      top: -12,
-                      alignSelf: "center",
-                      backgroundColor: "#004e00",
-                      paddingHorizontal: 8,
-                      paddingVertical: 2,
-                      borderRadius: 10,
-                    }}
-                  >
-                    <Text className="text-white text-xs font-semibold flex-row items-center gap-1">
-                      <AntDesign name="tag" size={10} color="white" />
+                  }}>
 
-                      {category.range}
-                    </Text>
-                  </View>
-                  <View className="items-center justify-center p-2">
+
+                  <View className="items-center justify-center p-2 bg-white my-2 rounded-lg">
                     <View
                       className="my-2"
                       style={{
@@ -466,10 +441,28 @@ export default function OffersScreen() {
                     >
                       <CategoryIcon name={category.name} size={80} />
                     </View>
-                    <Text className="font-semibold text-sm text-center mb-1.5 text-gray-900                    ">
-                      {category.name}
+
+                  </View>
+
+
+                  <View
+                    style={{
+                      alignSelf: "center",
+                      backgroundColor: "#008236",
+                      paddingHorizontal: 8,
+                      paddingVertical: 2,
+                      borderRadius: 10,
+                    }}
+                  >
+                    <Text className="text-white text-xs font-semibold flex-row items-center gap-1">
+                      {/* <AntDesign name="tag" size={10} color="white" /> */}
+
+                      {category.range}
                     </Text>
                   </View>
+                  <Text className="text-sm text-center mb-1.5 text-gray-900">
+                    {category.name}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -477,10 +470,7 @@ export default function OffersScreen() {
         </View>
       </ScrollView>
       {/* Floating Discount Button */}
-      <Pressable className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#006ee6] rounded-2xl px-6 py-4  flex-row items-center justify-center gap-2">
-        <Entypo name="arrow-up" size={20} color="#FFFFFF" />
-        <Text className="text-white font-extrabold text-xl">5% - 50%</Text>
-      </Pressable>
+
     </View>
   );
 }

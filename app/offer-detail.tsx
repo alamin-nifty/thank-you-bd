@@ -988,10 +988,6 @@ export default function OfferDetailScreen() {
     );
   };
 
-  const handleShowCard = () => {
-    router.push("/card-generation");
-  };
-
   // Get vendor website URL (you can expand this mapping)
   const getVendorWebsite = (vendorName: string): string => {
     const websiteMap: Record<string, string> = {
@@ -1073,7 +1069,7 @@ export default function OfferDetailScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-        {/* Header with Back Button */}
+        {/* Header with Back Button and Discount Title */}
         <View
           style={{
             backgroundColor: "#FFFFFF",
@@ -1094,6 +1090,7 @@ export default function OfferDetailScreen() {
           >
             <Ionicons name="chevron-back" size={24} color="#1A1A1A" />
           </Pressable>
+
         </View>
 
         <ScrollView
@@ -1108,11 +1105,37 @@ export default function OfferDetailScreen() {
           <View
             style={{
               alignItems: "center",
-              marginTop: 20,
               marginBottom: 24,
             }}
           >
-            {/* Brand Logo */}
+            {/* Discount badge */}
+            <View
+              style={{
+                alignSelf: "center",
+                paddingHorizontal: 24,
+                paddingVertical: 12,
+                borderRadius: 9999,
+                backgroundColor: "#2563EB",
+                marginBottom: 16,
+                shadowColor: "#2563EB",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.35,
+                shadowRadius: 8,
+                elevation: 6,
+                borderWidth: 0,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: "700",
+                  color: "#FFFFFF",
+                  letterSpacing: 0.5,
+                }}
+              >
+                {offer.discount.replace(/\s*OFF\s*$/i, "")} Discounts
+              </Text>
+            </View>
             <View
               style={{
                 width: 120,
@@ -1126,6 +1149,7 @@ export default function OfferDetailScreen() {
                 borderColor: "#E5E5E5",
               }}
             >
+
               {brandLogos[offer.vendorName] && !failedLogo ? (
                 <Image
                   source={{ uri: brandLogos[offer.vendorName] }}
@@ -1153,7 +1177,7 @@ export default function OfferDetailScreen() {
             {/* Website Link */}
             <Pressable
               onPress={() => {
-                Linking.openURL(`https://${vendorWebsite}`).catch(() => {});
+                Linking.openURL(`https://${vendorWebsite}`).catch(() => { });
               }}
             >
               <Text
@@ -1187,7 +1211,7 @@ export default function OfferDetailScreen() {
                 fontWeight: "500",
               }}
             >
-              UP to or flat Discount at
+              Up to or flat {offer.discount} discount at {offer.vendorName}
             </Text>
           </View>
 
